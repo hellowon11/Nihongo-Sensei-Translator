@@ -3,5 +3,6 @@
 import app from '../server.js';
 
 // Export the Express app as a serverless function
+// Vercel will automatically detect this as a Node.js serverless function
 export default app;
 
