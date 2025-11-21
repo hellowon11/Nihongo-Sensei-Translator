@@ -10,24 +10,41 @@ const __dirname = path.dirname(__filename);
 const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
 
+// Log Supabase initialization status
+console.log('[Supabase] Initializing...');
+console.log('[Supabase] URL:', supabaseUrl ? `${supabaseUrl.substring(0, 30)}...` : 'NOT SET');
+console.log('[Supabase] Key:', supabaseKey ? `${supabaseKey.substring(0, 20)}...` : 'NOT SET');
+
 // Create Supabase client
 let supabase = null;
 
 if (supabaseUrl && supabaseKey) {
-  supabase = createClient(supabaseUrl, supabaseKey);
+  try {
+    supabase = createClient(supabaseUrl, supabaseKey);
+    console.log('[Supabase] Client created successfully');
+  } catch (error) {
+    console.error('[Supabase] Failed to create client:', error);
+  }
 } else {
-  console.warn('Supabase credentials not found. Data will not be persisted.');
+  console.warn('[Supabase] Credentials not found. Data will not be persisted.');
+  console.warn('[Supabase] SUPABASE_URL:', supabaseUrl ? 'SET' : 'NOT SET');
+  console.warn('[Supabase] SUPABASE_ANON_KEY:', supabaseKey ? 'SET' : 'NOT SET');
 }
 
 // User data operations
 export const userService = {
   async getOrCreate(userId) {
+    console.log(`[Supabase] getOrCreate called for userId: ${userId}`);
+    
     if (!supabase) {
-      console.warn('Supabase not initialized');
+      console.warn('[Supabase] Client not initialized - returning empty data');
+      // Return user data anyway so login doesn't fail
       return { userId, notebook: [], searchHistory: [] };
     }
 
     try {
+      console.log(`[Supabase] Attempting to fetch user: ${userId}`);
+      
       // Try to get existing user
       const { data, error } = await supabase
         .from('users')
@@ -37,7 +54,7 @@ export const userService = {
 
       // PGRST116 = not found, which is OK - we'll create a new user
       if (error && error.code === 'PGRST116') {
-        console.log(`User ${userId} not found, creating new user...`);
+        console.log(`[Supabase] User ${userId} not found, creating new user...`);
         
         // Create new user
         const { data: newUser, error: insertError } = await supabase
@@ -51,12 +68,22 @@ export const userService = {
           .single();
 
         if (insertError) {
-          console.error('Error creating user:', insertError);
-          console.error('Insert error details:', JSON.stringify(insertError, null, 2));
+          console.error('[Supabase] Error creating user:', insertError);
+          console.error('[Supabase] Insert error code:', insertError.code);
+          console.error('[Supabase] Insert error message:', insertError.message);
+          console.error('[Supabase] Insert error details:', JSON.stringify(insertError, null, 2));
+          
+          // Return user data anyway so login doesn't fail
           return { userId, notebook: [], searchHistory: [] };
         }
 
-        console.log(`Successfully created user: ${userId}`);
+        console.log(`[Supabase] Successfully created user: ${userId}`);
+        console.log(`[Supabase] New user data:`, { 
+          userId: newUser.user_id, 
+          hasNotebook: !!newUser.notebook,
+          hasHistory: !!newUser.search_history 
+        });
+        
         return {
           userId: newUser.user_id,
           notebook: newUser.notebook || [],
@@ -66,14 +93,24 @@ export const userService = {
 
       // Other errors
       if (error) {
-        console.error('Error fetching user:', error);
-        console.error('Error details:', JSON.stringify(error, null, 2));
+        console.error('[Supabase] Error fetching user:', error);
+        console.error('[Supabase] Error code:', error.code);
+        console.error('[Supabase] Error message:', error.message);
+        console.error('[Supabase] Error details:', JSON.stringify(error, null, 2));
+        
+        // Return user data anyway so login doesn't fail
         return { userId, notebook: [], searchHistory: [] };
       }
 
       // User exists
       if (data) {
-        console.log(`User ${userId} found in database`);
+        console.log(`[Supabase] User ${userId} found in database`);
+        console.log(`[Supabase] User data:`, { 
+          userId: data.user_id, 
+          hasNotebook: !!data.notebook,
+          hasHistory: !!data.search_history 
+        });
+        
         return {
           userId: data.user_id,
           notebook: data.notebook || [],
@@ -82,10 +119,14 @@ export const userService = {
       }
 
       // Fallback - shouldn't reach here
+      console.warn('[Supabase] Unexpected state - no data and no error');
       return { userId, notebook: [], searchHistory: [] };
     } catch (error) {
-      console.error('Error in getOrCreate:', error);
-      console.error('Error stack:', error.stack);
+      console.error('[Supabase] Exception in getOrCreate:', error);
+      console.error('[Supabase] Error message:', error.message);
+      console.error('[Supabase] Error stack:', error.stack);
+      
+      // Return user data anyway so login doesn't fail
       return { userId, notebook: [], searchHistory: [] };
     }
   },

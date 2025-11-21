@@ -25,17 +25,32 @@ app.post('/api/user', async (req, res) => {
     }
     
     const userId = username.trim().toLowerCase();
-    console.log(`[API] Creating/getting user: ${userId}`);
+    console.log(`[API] POST /api/user - Creating/getting user: ${userId}`);
+    console.log(`[API] Request body:`, { username });
     
     const userData = await userService.getOrCreate(userId);
     
-    console.log(`[API] User data retrieved:`, { userId: userData.userId, hasNotebook: !!userData.notebook, hasHistory: !!userData.searchHistory });
+    console.log(`[API] User data retrieved successfully:`, { 
+      userId: userData.userId, 
+      hasNotebook: !!userData.notebook, 
+      hasHistory: !!userData.searchHistory 
+    });
     
+    // Always return success - even if Supabase failed, we return empty data
     res.json({ userId, username: userId });
   } catch (error) {
-    console.error('Error creating user:', error);
-    console.error('Error stack:', error.stack);
-    res.status(500).json({ error: 'Failed to create user', details: error.message });
+    console.error('[API] Error in /api/user:', error);
+    console.error('[API] Error message:', error.message);
+    console.error('[API] Error stack:', error.stack);
+    
+    // Even on error, try to return user data so login doesn't fail
+    const userId = req.body?.username?.trim().toLowerCase();
+    if (userId) {
+      console.log('[API] Returning user data despite error to allow login');
+      res.json({ userId, username: userId });
+    } else {
+      res.status(500).json({ error: 'Failed to create user', details: error.message });
+    }
   }
 });
 
