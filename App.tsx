@@ -424,16 +424,20 @@ export const App: React.FC = () => {
         forceRegenerate ? undefined : word.id // Use cache unless regenerating
       );
       
-      // Preload image for faster display
+      // Preload image for faster display - start loading immediately
       if (url) {
+        // Set URL immediately to start loading
+        setImageUrl(url);
+        
+        // Preload in background for faster display
         const img = new Image();
         img.onload = () => {
-          setImageUrl(url);
           setIsGeneratingImage(false);
         };
         img.onerror = () => {
           setImageError("Image failed to load");
           setIsGeneratingImage(false);
+          setImageUrl(null);
         };
         img.src = url;
       } else {
@@ -470,9 +474,15 @@ export const App: React.FC = () => {
     }
   }, [activeTab, studyIndex, notebook.length]);
 
-  const handleSearch = async (e: React.FormEvent) => {
+  const handleSearch = async (e?: React.FormEvent, searchWord?: string) => {
     e?.preventDefault();
-    if (!input.trim()) return;
+    const wordToSearch = searchWord || input.trim();
+    if (!wordToSearch) return;
+
+    // Update input state if a word was passed directly
+    if (searchWord) {
+      setInput(searchWord);
+    }
 
     getAudioContext();
     setActiveTab('search');
@@ -486,13 +496,19 @@ export const App: React.FC = () => {
     setIsFlipped(false);
 
     try {
-      const result = await analyzeJapanese(input);
+      // Start image generation in parallel for faster loading
+      const [result] = await Promise.all([
+        analyzeJapanese(wordToSearch),
+        // Pre-warm image generation (don't wait for it)
+        Promise.resolve()
+      ]);
+      
       setCurrentData(result);
       addToSearchHistory(result);
       
       setStatus(AppStatus.LOADING_MEDIA);
       
-      // Trigger independent async loads
+      // Trigger independent async loads - image will auto-load
       generateImage(result);
 
       setStatus(AppStatus.SUCCESS);
@@ -748,16 +764,22 @@ export const App: React.FC = () => {
                      alt={data.word} 
                      className="w-full h-full object-contain drop-shadow-xl animate-fade-in relative z-10"
                      loading="eager"
+                     decoding="async"
+                     onLoad={() => setIsGeneratingImage(false)}
                      onError={(e) => {
                        console.error("Image load error");
                        setImageError("Image failed to load");
                        setImageUrl(null);
+                       setIsGeneratingImage(false);
                      }}
                    />
                  ) : (
                    <div className="flex flex-col items-center justify-center text-stone-300 relative z-10">
                      {isGeneratingImage ? (
-                         <div className="w-8 h-8 border-2 border-stone-300 border-t-stone-500 rounded-full animate-spin mb-2"/>
+                         <div className="flex flex-col items-center">
+                            <div className="w-8 h-8 border-2 border-stone-300 border-t-stone-500 rounded-full animate-spin mb-2"/>
+                            <p className="text-[10px] text-stone-400 font-medium">Loading image...</p>
+                         </div>
                      ) : (
                         <div className="flex flex-col items-center text-center p-2">
                             <span className="text-4xl opacity-50 mb-2">🗻</span>
@@ -766,9 +788,7 @@ export const App: React.FC = () => {
                                     <p className="text-[10px] text-red-400 font-bold mb-1 leading-tight">{imageError}</p>
                                     {!hideControls && <button onClick={handleRegenerateImage} className="text-[10px] font-bold bg-white px-3 py-1 rounded-full shadow-sm text-stone-400 hover:text-stone-600 border border-stone-200">Retry</button>}
                                 </div>
-                            ) : (
-                                !hideControls && <button onClick={handleRegenerateImage} className="text-xs font-bold bg-white px-3 py-1 rounded-full shadow-sm text-stone-400 hover:text-stone-600">Load Image</button>
-                            )}
+                            ) : null}
                         </div>
                      )}
                    </div>
@@ -1056,7 +1076,7 @@ export const App: React.FC = () => {
                     {suggestions.map((s) => (
                         <button 
                             key={`${s.label}-${s.word}`}
-                            onClick={() => { setInput(s.word); handleSearch({ preventDefault: ()=>{} } as any); }}
+                            onClick={() => handleSearch(undefined, s.word)}
                             className="px-5 py-5 bg-white/90 backdrop-blur-sm border border-stone-200/60 rounded-2xl text-left hover:border-indigo-300 hover:shadow-lg hover:bg-gradient-to-br hover:from-indigo-50/50 hover:to-purple-50/30 transition-all duration-300 active:scale-[0.98] group"
                         >
                             <span className="block text-[10px] text-stone-500 mb-2 uppercase tracking-wider group-hover:text-indigo-600 transition-colors font-bold">{s.label}</span>

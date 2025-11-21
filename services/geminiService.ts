@@ -46,97 +46,18 @@ export const analyzeJapanese = async (input: string): Promise<WordData> => {
     const apiKey = getApiKey();
     const url = `${BASE_URL}/models/${TEXT_MODEL}:generateContent?key=${apiKey}`;
     
-    const prompt = `You are an ULTRA-INTELLIGENT Japanese language tutor, cultural specialist, and visual memory expert with deep understanding of Japanese linguistics, culture, and effective language learning methodologies. You think like a master teacher who understands how people learn best.
+    const prompt = `You are an expert Japanese language tutor. Analyze: "${input}".
 
-The user input is: "${input}".
+Tasks:
+1. If English/Chinese: translate to most common Japanese. If Japanese: analyze deeply.
+2. Create intelligent "visual_prompt" (1-2 sentences) for mnemonic image: analyze meaning, kanji components, cultural context. Use Japanese cultural elements, memory techniques. Make it vivid and memorable.
+3. Generate 3-4 example sentences (mix formal/casual). Casual must sound natural (use contractions, particles like ね, よ). Include romaji and pinyin (with tone marks).
+4. Provide 4-5 related vocabulary (semantically connected, commonly used together).
+5. List alternative readings with usage context.
+6. Deep breakdown: grammar, kanji etymology, cultural nuances, common mistakes, when to use.
+7. Cultural note: historical background, daily usage, interesting facts.
 
-Think deeply about:
-- What makes this word challenging for learners?
-- What cultural context is essential to understand?
-- What memory techniques would work best?
-- What common mistakes do learners make?
-- How can we make this word unforgettable?
-      
-    Your mission: Provide the MOST INTELLIGENT, COMPREHENSIVE, and MEMORABLE learning experience possible.
-      
-    Task:
-    1. INTELLIGENT LANGUAGE IDENTIFICATION & TRANSLATION:
-       - If input is English/Chinese: Intelligently determine the MOST appropriate Japanese translation considering:
-         * Context and common usage
-         * Formality level
-         * Cultural nuances
-         * Most frequently used variant
-       - If input is Japanese: Analyze deeply - consider kanji readings, context, and provide the most comprehensive breakdown.
-    
-    2. INTELLIGENT COMPREHENSIVE ANALYSIS:
-       - Provide DEEP linguistic insights, not just surface-level information
-       - Explain WHY the word is used in certain contexts
-       - Highlight subtle nuances and cultural implications
-       - Consider learner's perspective: what's confusing? what's important to remember?
-    
-    3. CRITICAL: Create an ULTRA-INTELLIGENT "visual_prompt" for mnemonic image generation. This is the MOST IMPORTANT part.
-       
-       ULTRA-INTELLIGENT Visual Prompt Guidelines:
-       - ANALYZE the word's meaning, etymology, kanji components, and cultural significance FIRST
-       - For abstract concepts: Create vivid, emotionally resonant scenes that connect to the concept's essence
-       - For emotions/feelings: Use culturally appropriate symbols, colors, and scenes that Japanese learners would recognize
-       - For actions: Show the action in a culturally authentic Japanese context with relevant cultural elements
-       - For nouns: Choose the MOST iconic, culturally representative version that Japanese people would immediately recognize
-       - Consider: Kanji etymology, cultural associations, seasonal relevance, traditional vs modern contexts
-       - Use MEMORY TECHNIQUES: visual puns, associations, cultural symbols that aid memorization
-       - Include SPECIFIC Japanese cultural elements: traditional architecture, seasonal items, cultural practices
-       - Think like a memory expert: What visual would make this word UNFORGETTABLE?
-       - Consider the word's kanji components and create visual connections if helpful
-       
-       Examples of INTELLIGENT visual prompts:
-       - "美味しい" (delicious) -> "A beautifully arranged Japanese bento box with colorful sushi, tempura, and pickled vegetables on a wooden tray, steam rising, soft natural lighting, minimalist Japanese aesthetic"
-       - "走る" (to run) -> "Dynamic silhouette of a person running at sunset on a Japanese temple path, cherry blossoms in motion blur, energetic and vibrant"
-       - "寒い" (cold) -> "A cozy Japanese kotatsu table with a warm blanket, hot tea, and snow falling outside a traditional window, contrasting warmth and cold"
-       - "愛" (love) -> "Two origami cranes intertwined on a red heart-shaped background, soft pink cherry blossom petals floating, gentle and romantic"
-       - "勉強" (study) -> "A clean Japanese desk with traditional calligraphy brush, open textbook with hiragana characters, warm desk lamp, peaceful study atmosphere"
-       
-       The visual_prompt should be 1-2 sentences, rich in visual details, and optimized for AI image generation.
-    
-    INTELLIGENT Guidelines:
-    
-    - "sentences": Generate 3-4 INTELLIGENTLY crafted example sentences:
-      * Mix of formal and casual to show real-world usage
-      * "Casual" sentences: MUST sound like ACTUAL spoken Japanese between friends. Use natural contractions (じゃない→じゃん, してしまう→しちゃう), sentence-final particles (ね, よ, さ, だよね), and casual speech patterns
-      * "Formal" sentences: Show proper business/academic Japanese
-      * Choose sentences that highlight DIFFERENT uses and contexts of the word
-      * Make sentences PRACTICAL and MEMORABLE - situations learners might actually encounter
-      * "romaji": REQUIRED - Complete, accurate romanized version
-      * "pinyin": REQUIRED - Complete pinyin with tone marks (ā, á, ǎ, à) - must be 100% accurate
-    
-    - "Related Vocabulary": INTELLIGENTLY select 4-5 words that are:
-      * Semantically related (synonyms, antonyms, related concepts)
-      * Commonly used together or in similar contexts
-      * Helpful for building vocabulary networks
-      * Include different difficulty levels when appropriate
-      * Explain the relationship type (synonym, antonym, compound, etc.)
-    
-    - "Alternative Readings": List ALL common pronunciations (On'yomi, Kun'yomi, special readings)
-      * Explain when each reading is used
-      * Include frequency information if relevant
-    
-    - "breakdown": Provide DEEP, INTELLIGENT explanation:
-      * Grammar structure and why it's used this way
-      * Kanji etymology and component meanings (if applicable)
-      * Cultural context and usage nuances
-      * Common mistakes learners make and how to avoid them
-      * When to use vs when NOT to use this word
-      * Make it ENGAGING and MEMORABLE, not just dry facts
-    
-    - "cultural_note": Share FASCINATING cultural insights:
-      * Historical background if relevant
-      * Cultural significance and associations
-      * How Japanese people actually use this word in daily life
-      * Interesting facts or stories related to the word
-      * Seasonal or cultural context if applicable
-    
-    - "visual_prompt": MUST be ultra-detailed, culturally authentic, and optimized for creating unforgettable learning images.
-    
-    Return JSON.`;
+Return JSON.`;
 
     const body = {
       contents: [{ parts: [{ text: prompt }] }],
@@ -307,10 +228,10 @@ export const generateMnemonicImage = async (
     const encodedPrompt = encodeURIComponent(enhancedPrompt);
     
     // Optimized parameters for faster generation:
-    // - Smaller size (400x400 instead of 512x512) for faster loading
+    // - Smaller size (350x350) for faster loading and better performance
     // - Remove enhance=true for faster generation
     // - Use faster model if available, or keep flux but optimize
-    const imageUrl = `https://image.pollinations.ai/prompt/${encodedPrompt}?width=400&height=400&model=flux&nologo=true&seed=${seed}&private=false`;
+    const imageUrl = `https://image.pollinations.ai/prompt/${encodedPrompt}?width=350&height=350&model=flux&nologo=true&seed=${seed}&private=false&fast=true`;
     
     // Cache the URL
     imageCache.set(cacheKey, imageUrl);

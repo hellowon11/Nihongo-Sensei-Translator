@@ -9,11 +9,23 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = process.env.PORT || 3002;
-const DATA_DIR = path.join(__dirname, 'data');
+
+// Check if running in Vercel serverless environment
+const isVercel = process.env.VERCEL || process.env.VERCEL_ENV;
+
+// For Vercel serverless, use /tmp directory (writable in serverless)
+// For traditional hosting, use data directory
+const DATA_DIR = isVercel 
+  ? '/tmp/data' 
+  : path.join(__dirname, 'data');
 
 // Ensure data directory exists
 if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
+  try {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  } catch (e) {
+    console.warn('Failed to create data directory:', e);
+  }
 }
 
 const getUserDataFile = (userId) => path.join(DATA_DIR, `user-${userId}.json`);
@@ -26,20 +38,31 @@ app.use(express.json());
 
 // Helper to get or create user data
 const getUserData = (userId) => {
-  const file = getUserDataFile(userId);
-  if (fs.existsSync(file)) {
-    try {
-      return JSON.parse(fs.readFileSync(file, 'utf-8'));
-    } catch (e) {
-      return { userId, notebook: [], searchHistory: [] };
+  try {
+    const file = getUserDataFile(userId);
+    if (fs.existsSync(file)) {
+      try {
+        return JSON.parse(fs.readFileSync(file, 'utf-8'));
+      } catch (e) {
+        console.error('Failed to parse user data:', e);
+        return { userId, notebook: [], searchHistory: [] };
+      }
     }
+  } catch (e) {
+    console.error('Failed to read user data file:', e);
   }
   return { userId, notebook: [], searchHistory: [] };
 };
 
 const saveUserData = (userId, data) => {
-  const file = getUserDataFile(userId);
-  fs.writeFileSync(file, JSON.stringify(data, null, 2));
+  try {
+    const file = getUserDataFile(userId);
+    fs.writeFileSync(file, JSON.stringify(data, null, 2));
+  } catch (e) {
+    console.error('Failed to save user data:', e);
+    // In serverless, if file write fails, we can't persist data
+    // This is a limitation of serverless functions
+  }
 };
 
 // Get or create user
@@ -52,12 +75,19 @@ app.post('/api/user', (req, res) => {
     
     const userId = username.trim().toLowerCase();
     const userData = getUserData(userId);
-    saveUserData(userId, userData);
+    
+    // Try to save, but don't fail if it doesn't work (serverless limitation)
+    try {
+      saveUserData(userId, userData);
+    } catch (saveError) {
+      console.warn('Failed to save user data (may be serverless limitation):', saveError);
+      // Continue anyway - return user data even if we can't persist
+    }
     
     res.json({ userId, username: userId });
   } catch (error) {
     console.error('Error creating user:', error);
-    res.status(500).json({ error: 'Failed to create user' });
+    res.status(500).json({ error: 'Failed to create user', details: error.message });
   }
 });
 

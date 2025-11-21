@@ -1,0 +1,62 @@
+==========================================
+Vercel 环境变量配置
+==========================================
+
+在 Vercel 项目设置 → Settings → Environment Variables 中添加以下变量：
+
+--------------------------------------------------
+变量 1: VITE_GEMINI_API_KEY
+--------------------------------------------------
+Key: VITE_GEMINI_API_KEY
+Value: [在这里粘贴你的 Gemini API Key]
+环境: ✅ Production  ✅ Preview  ✅ Development
+
+说明: 
+- 这是 Google Gemini API 的密钥
+- 获取方式: https://aistudio.google.com/app/apikey
+- 必须包含 VITE_ 前缀才能在前端使用
+
+--------------------------------------------------
+变量 2: NODE_ENV
+--------------------------------------------------
+Key: NODE_ENV
+Value: production
+环境: ✅ Production  ✅ Preview  ✅ Development
+
+说明:
+- 标识运行环境为生产环境
+- 固定值: production
+
+==========================================
+配置步骤
+==========================================
+
+1. 登录 Vercel: https://vercel.com
+2. 选择项目: Nihongo-Sensei-Translator
+3. 点击: Settings → Environment Variables
+4. 添加第一个变量:
+   - Key: VITE_GEMINI_API_KEY
+   - Value: 你的 API Key
+   - 环境: 全选
+   - 点击 Add
+5. 添加第二个变量:
+   - Key: NODE_ENV
+   - Value: production
+   - 环境: 全选
+   - 点击 Add
+6. 重新部署:
+   - 点击 Deployments
+   - 选择最新部署
+   - 点击 ... → Redeploy
+
+==========================================
+重要提示
+==========================================
+
+⚠️ 不要将 API Key 提交到 Git
+⚠️ 确保变量名拼写正确
+⚠️ 添加变量后必须重新部署
+⚠️ 检查所有环境都已勾选
+
+==========================================
+
