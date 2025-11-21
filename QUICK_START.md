@@ -1,114 +1,108 @@
-# 🚀 快速部署指南
+# 🚀 快速开始指南
 
-## 最简单的方式：Railway (5分钟部署)
+## ✅ 当前状态
 
-### 步骤 1: 准备 GitHub 仓库
-
-1. 将代码推送到 GitHub
-2. 确保 `.env` 文件在 `.gitignore` 中（已配置）
-
-### 步骤 2: 部署到 Railway
-
-1. **访问**: https://railway.app
-2. **登录**: 使用 GitHub 账号登录
-3. **新建项目**: 点击 "New Project"
-4. **选择**: "Deploy from GitHub repo"
-5. **选择仓库**: 选择你的 `nihongo-sensei-translator` 仓库
-6. **等待**: Railway 会自动检测并开始部署
-
-### 步骤 3: 配置环境变量
-
-在 Railway 项目设置中，添加环境变量：
-
-1. 点击项目 → **Variables** 标签
-2. 添加以下变量：
-
-```
-VITE_GEMINI_API_KEY = 你的_Gemini_API_Key
-NODE_ENV = production
-```
-
-3. 点击 **Deploy** 或等待自动重新部署
-
-### 步骤 4: 获取访问链接
-
-1. 部署完成后，Railway 会提供一个 URL
-2. 点击 **Settings** → **Generate Domain** 获取自定义域名
-3. 访问你的应用！
+- ✅ 代码已是最新（无需 push）
+- ✅ `.env` 文件不会被提交到 Git（这是正确的，保护敏感信息）
+- ⚠️ 需要确认 `.env` 文件已创建
 
 ---
 
-## 其他部署选项
+## 📝 检查清单
 
-### Vercel (前端优先)
+### 1. 确认 .env 文件已创建
+
+在项目根目录检查是否有 `.env` 文件：
+
+**Windows PowerShell:**
+```powershell
+Test-Path .env
+```
+
+如果返回 `False`，需要创建 `.env` 文件（参考 `CREATE_ENV_FILE.md`）
+
+### 2. .env 文件内容
+
+确保 `.env` 文件包含：
+
+```env
+VITE_SUPABASE_URL=https://hogpxvwutshsqwesxbpn.supabase.co
+VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhvZ3B4dnd1dHNoc3F3ZXN4YnBuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM3MTM2NTIsImV4cCI6MjA3OTI4OTY1Mn0.HNkme5iPMotpQwO-X1nSHugMaPk-o5UF9Fw_qF8Ys_E
+```
+
+### 3. 重启开发服务器
 
 ```bash
-# 安装 Vercel CLI
-npm i -g vercel
-
-# 登录
-vercel login
-
-# 部署
-vercel --prod
+# 停止服务器 (Ctrl+C)
+npm run dev
 ```
 
-**注意**: Vercel 需要将后端部署为 Serverless Functions，可能需要额外配置。
+### 4. 测试连接
 
-### Render
-
-1. 访问 https://render.com
-2. 新建 **Web Service**
-3. 连接 GitHub 仓库
-4. 设置:
-   - Build Command: `npm install && npm run build`
-   - Start Command: `node server.js`
-5. 添加环境变量并部署
+1. 打开浏览器: `http://localhost:3001`
+2. 打开开发者工具 (F12)
+3. 查看控制台，应该看到：
+   ```
+   [Supabase Client] Client created successfully
+   ```
+4. 尝试登录
 
 ---
 
-## 本地测试生产构建
+## 🌐 Vercel 部署设置
 
-在部署前，先本地测试：
+### 重要：必须在 Vercel 中设置环境变量！
 
-```bash
-# 1. 构建前端
-npm run build
+1. **访问 Vercel Dashboard**
+   - https://vercel.com/dashboard
+   - 选择项目
 
-# 2. 设置环境变量
-# Windows PowerShell:
-$env:NODE_ENV="production"
-$env:VITE_GEMINI_API_KEY="your_key_here"
+2. **Settings → Environment Variables**
 
-# Windows CMD:
-set NODE_ENV=production
-set VITE_GEMINI_API_KEY=your_key_here
+3. **添加环境变量**：
 
-# Mac/Linux:
-export NODE_ENV=production
-export VITE_GEMINI_API_KEY=your_key_here
+   **变量 1:**
+   ```
+   Key: VITE_SUPABASE_URL
+   Value: https://hogpxvwutshsqwesxbpn.supabase.co
+   Environment: ✅ Production ✅ Preview ✅ Development
+   ```
 
-# 3. 启动生产服务器
-node server.js
-```
+   **变量 2:**
+   ```
+   Key: VITE_SUPABASE_ANON_KEY
+   Value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhvZ3B4dnd1dHNoc3F3ZXN4YnBuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM3MTM2NTIsImV4cCI6MjA3OTI4OTY1Mn0.HNkme5iPMotpQwO-X1nSHugMaPk-o5UF9Fw_qF8Ys_E
+   Environment: ✅ Production ✅ Preview ✅ Development
+   ```
 
-访问 http://localhost:3002 测试
-
----
-
-## 部署后检查
-
-- [ ] 网站可以访问
-- [ ] 搜索功能正常
-- [ ] 图片可以生成
-- [ ] 用户登录正常
-- [ ] 数据可以保存
+4. **重新部署**
+   - Deployments → 最新部署 → "..." → "Redeploy"
 
 ---
 
-## 需要帮助？
+## ⚠️ 重要提示
 
-查看详细文档：
-- [DEPLOY.md](DEPLOY.md) - 完整部署指南
-- [DEPLOY_CHECKLIST.md](DEPLOY_CHECKLIST.md) - 部署检查清单
+1. **`.env` 文件不会被提交到 Git** - 这是正确的行为，保护敏感信息
+2. **本地和 Vercel 都需要设置环境变量** - 本地用 `.env` 文件，Vercel 用 Dashboard 设置
+3. **使用 `VITE_` 前缀** - 前端环境变量必须使用 `VITE_` 前缀
+4. **重启服务器** - 修改 `.env` 后必须重启开发服务器
 
+---
+
+## 🎯 下一步
+
+1. ✅ 确认 `.env` 文件已创建
+2. ✅ 重启开发服务器
+3. ✅ 测试本地登录
+4. ✅ 在 Vercel 中设置环境变量
+5. ✅ 重新部署 Vercel 项目
+6. ✅ 测试 Vercel 部署版本登录
+
+---
+
+## ❓ 如果还有问题
+
+查看以下文档：
+- `CREATE_ENV_FILE.md` - 如何创建 .env 文件
+- `ENV_SETUP_GUIDE.md` - 环境变量设置指南
+- `SUPABASE_ONLY_SETUP.md` - Supabase 完整设置指南
