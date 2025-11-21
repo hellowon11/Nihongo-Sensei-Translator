@@ -2,7 +2,29 @@ import express from 'express';
 import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { userService } from './services/supabaseService.js';
+
+// Import userService with error handling to prevent module load failures
+let userService;
+try {
+  const supabaseModule = await import('./services/supabaseService.js');
+  userService = supabaseModule.userService;
+  console.log('[Server] Supabase service loaded successfully');
+} catch (error) {
+  console.error('[Server] Failed to load Supabase service:', error);
+  console.error('[Server] Error details:', error.message, error.stack);
+  // Create a fallback service that always returns empty data
+  userService = {
+    getOrCreate: async (userId) => {
+      console.log(`[Server] Fallback: getOrCreate for ${userId}`);
+      return { userId, notebook: [], searchHistory: [] };
+    },
+    getNotebook: async () => [],
+    addToNotebook: async () => false,
+    removeFromNotebook: async () => false,
+    getHistory: async () => [],
+    syncHistory: async () => false,
+  };
+}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

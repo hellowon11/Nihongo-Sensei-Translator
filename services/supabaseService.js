@@ -1,29 +1,48 @@
 // Supabase service for data persistence
 import { createClient } from '@supabase/supabase-js';
 
-// Get Supabase credentials from environment variables
-const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
-
-// Log Supabase initialization status
-console.log('[Supabase] Initializing...');
-console.log('[Supabase] URL:', supabaseUrl ? `${supabaseUrl.substring(0, 30)}...` : 'NOT SET');
-console.log('[Supabase] Key:', supabaseKey ? `${supabaseKey.substring(0, 20)}...` : 'NOT SET');
-
-// Create Supabase client
+// Initialize Supabase client lazily to avoid module load failures
 let supabase = null;
+let supabaseInitialized = false;
 
-if (supabaseUrl && supabaseKey) {
-  try {
-    supabase = createClient(supabaseUrl, supabaseKey);
-    console.log('[Supabase] Client created successfully');
-  } catch (error) {
-    console.error('[Supabase] Failed to create client:', error);
+function initializeSupabase() {
+  if (supabaseInitialized) {
+    return supabase;
   }
-} else {
-  console.warn('[Supabase] Credentials not found. Data will not be persisted.');
-  console.warn('[Supabase] SUPABASE_URL:', supabaseUrl ? 'SET' : 'NOT SET');
-  console.warn('[Supabase] SUPABASE_ANON_KEY:', supabaseKey ? 'SET' : 'NOT SET');
+  
+  try {
+    // Get Supabase credentials from environment variables
+    const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+    const supabaseKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
+
+    // Log Supabase initialization status
+    console.log('[Supabase] Initializing...');
+    console.log('[Supabase] URL:', supabaseUrl ? `${supabaseUrl.substring(0, 30)}...` : 'NOT SET');
+    console.log('[Supabase] Key:', supabaseKey ? `${supabaseKey.substring(0, 20)}...` : 'NOT SET');
+
+    if (supabaseUrl && supabaseKey) {
+      try {
+        supabase = createClient(supabaseUrl, supabaseKey);
+        console.log('[Supabase] Client created successfully');
+      } catch (error) {
+        console.error('[Supabase] Failed to create client:', error);
+        supabase = null;
+      }
+    } else {
+      console.warn('[Supabase] Credentials not found. Data will not be persisted.');
+      console.warn('[Supabase] SUPABASE_URL:', supabaseUrl ? 'SET' : 'NOT SET');
+      console.warn('[Supabase] SUPABASE_ANON_KEY:', supabaseKey ? 'SET' : 'NOT SET');
+      supabase = null;
+    }
+    
+    supabaseInitialized = true;
+  } catch (error) {
+    console.error('[Supabase] Initialization error:', error);
+    supabase = null;
+    supabaseInitialized = true;
+  }
+  
+  return supabase;
 }
 
 // User data operations
@@ -31,8 +50,12 @@ export const userService = {
   async getOrCreate(userId) {
     console.log(`[Supabase] getOrCreate called for userId: ${userId}`);
     
-    if (!supabase) {
+    // Initialize Supabase if not already done
+    const client = initializeSupabase();
+    
+    if (!client) {
       console.warn('[Supabase] Client not initialized - returning empty data');
+      console.warn('[Supabase] This is OK - login will still work, but data won\'t persist');
       // Return user data anyway so login doesn't fail
       return { userId, notebook: [], searchHistory: [] };
     }
@@ -41,7 +64,7 @@ export const userService = {
       console.log(`[Supabase] Attempting to fetch user: ${userId}`);
       
       // Try to get existing user
-      const { data, error } = await supabase
+      const { data, error } = await client
         .from('users')
         .select('*')
         .eq('user_id', userId)
@@ -52,7 +75,7 @@ export const userService = {
         console.log(`[Supabase] User ${userId} not found, creating new user...`);
         
         // Create new user
-        const { data: newUser, error: insertError } = await supabase
+        const { data: newUser, error: insertError } = await client
           .from('users')
           .insert({
             user_id: userId,
@@ -127,12 +150,13 @@ export const userService = {
   },
 
   async save(userId, data) {
-    if (!supabase) {
+    const client = initializeSupabase();
+    if (!client) {
       return false;
     }
 
     try {
-      const { error } = await supabase
+      const { error } = await client
         .from('users')
         .upsert({
           user_id: userId,
@@ -156,12 +180,13 @@ export const userService = {
   },
 
   async getNotebook(userId) {
-    if (!supabase) {
+    const client = initializeSupabase();
+    if (!client) {
       return [];
     }
 
     try {
-      const { data, error } = await supabase
+      const { data, error } = await client
         .from('users')
         .select('notebook')
         .eq('user_id', userId)
@@ -180,13 +205,14 @@ export const userService = {
   },
 
   async addToNotebook(userId, item) {
-    if (!supabase) {
+    const client = initializeSupabase();
+    if (!client) {
       return false;
     }
 
     try {
       // Get current notebook
-      const { data, error: fetchError } = await supabase
+      const { data, error: fetchError } = await client
         .from('users')
         .select('notebook')
         .eq('user_id', userId)
@@ -208,7 +234,7 @@ export const userService = {
       notebook.push(item);
 
       // Update notebook
-      const { error: updateError } = await supabase
+      const { error: updateError } = await client
         .from('users')
         .update({ notebook, updated_at: new Date().toISOString() })
         .eq('user_id', userId);
@@ -226,13 +252,14 @@ export const userService = {
   },
 
   async removeFromNotebook(userId, itemId) {
-    if (!supabase) {
+    const client = initializeSupabase();
+    if (!client) {
       return false;
     }
 
     try {
       // Get current notebook
-      const { data, error: fetchError } = await supabase
+      const { data, error: fetchError } = await client
         .from('users')
         .select('notebook')
         .eq('user_id', userId)
@@ -246,7 +273,7 @@ export const userService = {
       const notebook = (data?.notebook || []).filter(item => item.id !== itemId);
 
       // Update notebook
-      const { error: updateError } = await supabase
+      const { error: updateError } = await client
         .from('users')
         .update({ notebook, updated_at: new Date().toISOString() })
         .eq('user_id', userId);
@@ -264,12 +291,13 @@ export const userService = {
   },
 
   async getHistory(userId) {
-    if (!supabase) {
+    const client = initializeSupabase();
+    if (!client) {
       return [];
     }
 
     try {
-      const { data, error } = await supabase
+      const { data, error } = await client
         .from('users')
         .select('search_history')
         .eq('user_id', userId)
@@ -288,13 +316,14 @@ export const userService = {
   },
 
   async syncHistory(userId, history) {
-    if (!supabase) {
+    const client = initializeSupabase();
+    if (!client) {
       return false;
     }
 
     try {
       // Get current history
-      const { data, error: fetchError } = await supabase
+      const { data, error: fetchError } = await client
         .from('users')
         .select('search_history')
         .eq('user_id', userId)
@@ -313,7 +342,7 @@ export const userService = {
       const mergedHistory = [...currentHistory, ...newItems].slice(0, 1000); // Limit to 1000 items
 
       // Update history
-      const { error: updateError } = await supabase
+      const { error: updateError } = await client
         .from('users')
         .update({ 
           search_history: mergedHistory, 
