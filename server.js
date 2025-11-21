@@ -46,13 +46,32 @@ app.post('/api/user', async (req, res) => {
         hasNotebook: !!userData.notebook, 
         hasHistory: !!userData.searchHistory 
       });
+      
+      // Return user data from Supabase
+      res.json({ userId: userData.userId, username: userData.userId });
     } catch (supabaseError) {
-      console.error('[API] Supabase error (non-fatal):', supabaseError);
-      // Continue anyway - return user data even if Supabase failed
+      console.error('[API] Supabase error:', supabaseError);
+      console.error('[API] Supabase error details:', {
+        message: supabaseError.message,
+        code: supabaseError.code,
+        details: supabaseError.details
+      });
+      
+      // Check if Supabase is configured
+      const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+      const supabaseKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
+      
+      if (!supabaseUrl || !supabaseKey) {
+        console.error('[API] Supabase credentials not configured!');
+        console.error('[API] SUPABASE_URL:', supabaseUrl ? 'SET' : 'NOT SET');
+        console.error('[API] SUPABASE_ANON_KEY:', supabaseKey ? 'SET' : 'NOT SET');
+        console.error('[API] Please set SUPABASE_URL and SUPABASE_ANON_KEY environment variables');
+      }
+      
+      // Still return user data so login doesn't fail, but log the issue
+      console.warn('[API] Returning user data despite Supabase error - data will not persist');
+      res.json({ userId, username: userId });
     }
-    
-    // Always return success - even if Supabase failed, we return empty data
-    res.json({ userId, username: userId });
   } catch (error) {
     console.error('[API] Error in /api/user:', error);
     console.error('[API] Error message:', error.message);
