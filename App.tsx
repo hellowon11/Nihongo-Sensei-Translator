@@ -534,13 +534,20 @@ export const App: React.FC = () => {
 
       setStatus(AppStatus.SUCCESS);
     } catch (err) {
-      console.error(err);
+      console.error('Search error:', err);
       if (err instanceof Error) {
+        // Log the actual API key being used (first 10 chars for security)
+        const apiKey = import.meta.env.VITE_GEMINI_API_KEY || 'NOT SET';
+        console.log('API Key in use:', apiKey ? `${apiKey.substring(0, 10)}...` : 'NOT SET');
+        console.log('Full error:', err.message);
+        
         // Friendly error messages for common issues
         if (err.message.includes('503') || err.message.includes('overloaded') || err.message.includes('UNAVAILABLE')) {
           setError("Google's servers are busy. The system tried 3 times automatically. Please wait a moment and try again.");
         } else if (err.message.includes('429') || err.message.includes('quota') || err.message.includes('RESOURCE_EXHAUSTED')) {
-          setError("API 配额已用完。解决方案：1) 等待 24 小时配额自动重置 2) 创建新的 API Key 3) 查看历史记录避免重复搜索。详细说明请查看 FIX_API_QUOTA.md");
+          setError("API 配额已用完。请检查：1) 浏览器控制台查看实际使用的 API Key 2) Google Cloud Console 查看配额 3) 创建新的 API Key 或等待 24 小时重置。详细说明请查看 DEBUG_API_KEY.md");
+        } else if (err.message.includes('API key not valid') || err.message.includes('403')) {
+          setError("API Key 无效。请检查 Vercel 环境变量是否正确设置。查看浏览器控制台了解详情。");
         } else {
           setError(`Error: ${err.message}`);
         }
