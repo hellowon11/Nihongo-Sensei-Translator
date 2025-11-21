@@ -1698,41 +1698,43 @@ export const App: React.FC = () => {
   );
 
   const renderLoginView = () => (
-    <div className="min-h-screen bg-gradient-to-br from-[#fdfbf7] via-indigo-50/20 to-pink-50/20 flex items-center justify-center px-6">
+    <div className="min-h-screen bg-gradient-to-br from-[#fdfbf7] via-indigo-50/20 to-pink-50/20 flex items-center justify-center px-4 sm:px-6 py-8 pt-safe pb-safe">
       <div className="w-full max-w-md">
-        <div className="bg-white/90 backdrop-blur-xl rounded-3xl shadow-2xl p-8 border border-stone-200/50">
-          <div className="text-center mb-8">
+        <div className="bg-white/90 backdrop-blur-xl rounded-3xl shadow-2xl p-6 sm:p-8 border border-stone-200/50">
+          <div className="text-center mb-6 sm:mb-8">
             <JapaneseLogo />
-            <h1 className="text-3xl font-bold font-serif-jp text-stone-900 mb-2 tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-bold font-serif-jp text-stone-900 mb-2 tracking-tight">
               <span className="bg-gradient-to-r from-indigo-600 to-pink-600 bg-clip-text text-transparent">
                 Nihongo Sensei
               </span>
             </h1>
-            <p className="text-stone-500 text-sm font-zen">Enter your username to continue</p>
+            <p className="text-stone-500 text-xs sm:text-sm font-zen">Enter your username to continue</p>
           </div>
           
-          <form onSubmit={handleLogin} className="space-y-5">
+          <form onSubmit={handleLogin} className="space-y-4 sm:space-y-5">
             <input
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="Username"
-              className="w-full bg-stone-50/80 backdrop-blur-sm px-5 py-4 rounded-2xl border border-stone-200/60 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 outline-none text-stone-800 text-base transition-all duration-300 placeholder:text-stone-400 font-zen"
+              className="w-full bg-stone-50/80 backdrop-blur-sm px-5 py-3.5 sm:py-4 rounded-2xl border border-stone-200/60 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 outline-none text-stone-800 text-base transition-all duration-300 placeholder:text-stone-400 font-zen touch-manipulation"
               autoFocus
+              autoComplete="username"
+              inputMode="text"
             />
             <button
               type="submit"
-              className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-4 rounded-2xl font-zen font-bold hover:from-indigo-700 hover:to-purple-700 transition-all duration-300 active:scale-95 shadow-lg shadow-indigo-500/30 hover:shadow-xl hover:shadow-indigo-500/40"
+              className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-3.5 sm:py-4 rounded-2xl font-zen font-bold hover:from-indigo-700 hover:to-purple-700 transition-all duration-300 active:scale-95 shadow-lg shadow-indigo-500/30 hover:shadow-xl hover:shadow-indigo-500/40 touch-manipulation text-base sm:text-lg"
             >
               Continue
             </button>
           </form>
           
-          <div className="mt-6 flex items-center justify-center gap-2 text-xs text-stone-400">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <div className="mt-5 sm:mt-6 flex items-center justify-center gap-2 text-[10px] sm:text-xs text-stone-400 px-2">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
-            <span>Your data will be synced across all devices</span>
+            <span className="text-center">Your data will be synced across all devices</span>
           </div>
         </div>
       </div>
