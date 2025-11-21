@@ -1,0 +1,5 @@
+{
+  "name": "Nihongo Sensei Translator",
+  "description": "An intelligent Japanese language learning assistant that provides translations, detailed grammar breakdowns, mnemonic images, and native pronunciation audio using Gemini 2.5 and Imagen models.",
+  "requestFramePermissions": []
+}
