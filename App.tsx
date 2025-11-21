@@ -380,14 +380,16 @@ export const App: React.FC = () => {
   };
 
   const shareWord = async (word: WordData) => {
-    const text = `${word.word} (${word.reading}) - ${word.meaning_en}\n\nLearn Japanese with Nihongo Sensei!`;
+    const websiteUrl = 'https://nihongo-sensei-translator.vercel.app';
+    const text = `${word.word} (${word.reading}) - ${word.meaning_en}\n\nLearn Japanese with Nihongo Sensei!\n\nVisit: ${websiteUrl}`;
     
     // Try native share API first (mobile)
     if (navigator.share) {
       try {
         await navigator.share({ 
           text,
-          title: `${word.word} - Japanese Learning`
+          title: `${word.word} - Japanese Learning`,
+          url: websiteUrl
         });
         return;
       } catch (e) {
