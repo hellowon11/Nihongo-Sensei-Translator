@@ -1653,15 +1653,61 @@ export const App: React.FC = () => {
     );
   };
 
+  // Beautiful Japanese-style Logo Component
+  const JapaneseLogo = () => (
+    <div className="relative inline-flex items-center justify-center w-24 h-24 mb-6">
+      {/* Outer circle with gradient - cherry blossom colors */}
+      <div className="absolute inset-0 rounded-full bg-gradient-to-br from-pink-300 via-rose-200 to-indigo-300 shadow-xl animate-pulse-slow"></div>
+      
+      {/* Middle circle - soft white */}
+      <div className="absolute inset-1.5 rounded-full bg-gradient-to-br from-white via-pink-50/50 to-indigo-50/50 shadow-inner border border-pink-100/50"></div>
+      
+      {/* Inner content */}
+      <div className="relative z-10 flex flex-col items-center justify-center w-full h-full">
+        {/* Cherry blossom - 5 petals */}
+        <svg className="absolute inset-0 w-full h-full" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          {/* Petal 1 - Top */}
+          <ellipse cx="40" cy="18" rx="9" ry="14" fill="#f8a5c2" opacity="0.7" transform="rotate(0 40 40)"/>
+          {/* Petal 2 - Right */}
+          <ellipse cx="62" cy="40" rx="9" ry="14" fill="#f8a5c2" opacity="0.7" transform="rotate(72 40 40)"/>
+          {/* Petal 3 - Bottom */}
+          <ellipse cx="40" cy="62" rx="9" ry="14" fill="#f8a5c2" opacity="0.7" transform="rotate(144 40 40)"/>
+          {/* Petal 4 - Left */}
+          <ellipse cx="18" cy="40" rx="9" ry="14" fill="#f8a5c2" opacity="0.7" transform="rotate(216 40 40)"/>
+          {/* Petal 5 - Top-right */}
+          <ellipse cx="55" cy="22" rx="9" ry="14" fill="#f8a5c2" opacity="0.7" transform="rotate(288 40 40)"/>
+          {/* Center circle - golden yellow (sun) */}
+          <circle cx="40" cy="40" r="7" fill="#ffd93d" opacity="0.9"/>
+          <circle cx="40" cy="40" r="4" fill="#ff6b9d"/>
+        </svg>
+        
+        {/* Japanese character 日 (日 = sun/day, represents Japan) */}
+        <div className="relative z-20 flex items-center justify-center">
+          <span className="text-3xl font-serif-jp text-indigo-800 font-bold drop-shadow-sm" style={{ 
+            textShadow: '0 2px 4px rgba(99, 102, 241, 0.2)',
+            filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.1))'
+          }}>日</span>
+        </div>
+      </div>
+      
+      {/* Decorative floating dots */}
+      <div className="absolute -top-2 -right-2 w-2.5 h-2.5 bg-pink-400 rounded-full animate-ping opacity-75"></div>
+      <div className="absolute -bottom-2 -left-2 w-2.5 h-2.5 bg-indigo-400 rounded-full animate-ping opacity-75" style={{ animationDelay: '0.5s' }}></div>
+      <div className="absolute top-0 left-0 w-1.5 h-1.5 bg-rose-300 rounded-full animate-ping opacity-60" style={{ animationDelay: '1s' }}></div>
+    </div>
+  );
+
   const renderLoginView = () => (
     <div className="min-h-screen bg-gradient-to-br from-[#fdfbf7] via-indigo-50/20 to-pink-50/20 flex items-center justify-center px-6">
       <div className="w-full max-w-md">
         <div className="bg-white/90 backdrop-blur-xl rounded-3xl shadow-2xl p-8 border border-stone-200/50">
           <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-500 mb-4 shadow-lg">
-              <span className="text-2xl">🗾</span>
-            </div>
-            <h1 className="text-3xl font-bold font-serif-jp text-stone-900 mb-2">Nihongo Sensei</h1>
+            <JapaneseLogo />
+            <h1 className="text-3xl font-bold font-serif-jp text-stone-900 mb-2 tracking-tight">
+              <span className="bg-gradient-to-r from-indigo-600 to-pink-600 bg-clip-text text-transparent">
+                Nihongo Sensei
+              </span>
+            </h1>
             <p className="text-stone-500 text-sm font-zen">Enter your username to continue</p>
           </div>
           

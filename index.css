@@ -5,3 +5,17 @@
   -moz-user-select: text !important;
   -ms-user-select: text !important;
 }
+
+/* Logo animations */
+@keyframes pulse-slow {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 3s ease-in-out infinite;
+}
