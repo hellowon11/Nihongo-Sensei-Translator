@@ -8,7 +8,7 @@ const getApiKey = () => {
     return process.env.GEMINI_API_KEY;
   }
   // Fallback for development (will be replaced by Vite's define)
-  return import.meta.env.VITE_GEMINI_API_KEY || import.meta.env.GEMINI_API_KEY || "AIzaSyCBIdnYYY09gAgp3tj7UDqNOQsskL-jRfA";
+  return import.meta.env.VITE_GEMINI_API_KEY || import.meta.env.GEMINI_API_KEY || "AIzaSyBSDfNgdxsRTSdwvfMsE-fN09LvhSv2v1o";
 };
 
 // Use the fastest model for better performance
