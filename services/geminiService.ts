@@ -11,8 +11,8 @@ const getApiKey = () => {
   return import.meta.env.VITE_GEMINI_API_KEY || import.meta.env.GEMINI_API_KEY || "AIzaSyAK5btZ9I_06Ipd7IX5BwBs1wdTBbY6Dik";
 };
 
-// Upgraded to the latest model you have access to
-const TEXT_MODEL = "gemini-2.5-flash"; 
+// Use the fastest model for better performance
+const TEXT_MODEL = "gemini-2.0-flash-exp"; 
 
 const BASE_URL = "https://generativelanguage.googleapis.com/v1beta";
 
@@ -46,24 +46,21 @@ export const analyzeJapanese = async (input: string): Promise<WordData> => {
     const apiKey = getApiKey();
     const url = `${BASE_URL}/models/${TEXT_MODEL}:generateContent?key=${apiKey}`;
     
-    const prompt = `You are an expert Japanese language tutor. Analyze: "${input}".
-    
-Tasks:
-1. If English/Chinese: translate to most common Japanese. If Japanese: analyze deeply.
-2. Create intelligent "visual_prompt" (1-2 sentences) for mnemonic image: analyze meaning, kanji components, cultural context. Use Japanese cultural elements, memory techniques. Make it vivid and memorable.
-3. Generate 3-4 example sentences (mix formal/casual). Casual must sound natural (use contractions, particles like ね, よ). Include romaji and pinyin (with tone marks).
-4. Provide 4-5 related vocabulary (semantically connected, commonly used together).
-5. List alternative readings with usage context.
-6. Deep breakdown: grammar, kanji etymology, cultural nuances, common mistakes, when to use.
-7. Cultural note: historical background, daily usage, interesting facts.
-    
+    const prompt = `Analyze "${input}": If English/Chinese, translate to Japanese. If Japanese, analyze deeply.
+
+Provide: word, reading, romaji, meanings (EN/CN), part of speech, JLPT level, visual_prompt (1-2 sentences for mnemonic image with cultural context), 3-4 example sentences (mix formal/casual with romaji and pinyin), 4-5 related vocabulary, alternative readings, breakdown (grammar, etymology, usage), cultural note.
+
 Return JSON.`;
 
     const body = {
       contents: [{ parts: [{ text: prompt }] }],
       generationConfig: {
-      responseMimeType: "application/json",
-      responseSchema: {
+        temperature: 0.7, // Lower temperature for faster, more consistent responses
+        topP: 0.9,
+        topK: 40,
+        maxOutputTokens: 2048, // Limit output for faster response
+        responseMimeType: "application/json",
+        responseSchema: {
           type: "OBJECT",
         properties: {
             word: { type: "STRING", description: "The Japanese Word/Kanji" },

@@ -1111,7 +1111,14 @@ export const App: React.FC = () => {
   const renderLoadingView = () => (
     <div className="flex flex-col items-center justify-center h-[60vh] text-stone-300 animate-fade-in">
         <div className="w-10 h-10 border-2 border-stone-200 border-t-stone-600 rounded-full animate-spin mb-6"></div>
-        <p className="font-zen font-medium text-sm tracking-wide text-stone-400">Asking Sensei...</p>
+        <div className="flex flex-col items-center gap-2">
+          <p className="font-zen font-medium text-sm tracking-wide text-stone-400">Asking Sensei...</p>
+          <div className="flex gap-1">
+            <div className="w-2 h-2 bg-indigo-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
+            <div className="w-2 h-2 bg-purple-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
+            <div className="w-2 h-2 bg-indigo-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+          </div>
+        </div>
     </div>
   );
 
