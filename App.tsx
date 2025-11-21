@@ -539,8 +539,8 @@ export const App: React.FC = () => {
         // Friendly error messages for common issues
         if (err.message.includes('503') || err.message.includes('overloaded') || err.message.includes('UNAVAILABLE')) {
           setError("Google's servers are busy. The system tried 3 times automatically. Please wait a moment and try again.");
-        } else if (err.message.includes('429') || err.message.includes('quota')) {
-          setError("API quota exceeded. Please check your Google API key limits.");
+        } else if (err.message.includes('429') || err.message.includes('quota') || err.message.includes('RESOURCE_EXHAUSTED')) {
+          setError("API 配额已用完。解决方案：1) 等待 24 小时配额自动重置 2) 创建新的 API Key 3) 查看历史记录避免重复搜索。详细说明请查看 FIX_API_QUOTA.md");
         } else {
           setError(`Error: ${err.message}`);
         }
