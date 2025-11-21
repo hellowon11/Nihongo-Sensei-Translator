@@ -6,3 +6,6 @@ import app from '../server.js';
 // Vercel will automatically detect this as a Node.js serverless function
 export default app;
 
+// Also export as handler for compatibility
+export const handler = app;
+

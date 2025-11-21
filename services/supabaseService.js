@@ -1,10 +1,5 @@
 // Supabase service for data persistence
 import { createClient } from '@supabase/supabase-js';
-import { fileURLToPath } from 'url';
-import path from 'path';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 // Get Supabase credentials from environment variables
 const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;

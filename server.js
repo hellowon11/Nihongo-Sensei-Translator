@@ -38,13 +38,18 @@ app.post('/api/user', async (req, res) => {
     console.log(`[API] POST /api/user - Creating/getting user: ${userId}`);
     console.log(`[API] Request body:`, { username });
     
-    const userData = await userService.getOrCreate(userId);
-    
-    console.log(`[API] User data retrieved successfully:`, { 
-      userId: userData.userId, 
-      hasNotebook: !!userData.notebook, 
-      hasHistory: !!userData.searchHistory 
-    });
+    try {
+      const userData = await userService.getOrCreate(userId);
+      
+      console.log(`[API] User data retrieved successfully:`, { 
+        userId: userData.userId, 
+        hasNotebook: !!userData.notebook, 
+        hasHistory: !!userData.searchHistory 
+      });
+    } catch (supabaseError) {
+      console.error('[API] Supabase error (non-fatal):', supabaseError);
+      // Continue anyway - return user data even if Supabase failed
+    }
     
     // Always return success - even if Supabase failed, we return empty data
     res.json({ userId, username: userId });
