@@ -545,7 +545,7 @@ export const App: React.FC = () => {
         if (err.message.includes('503') || err.message.includes('overloaded') || err.message.includes('UNAVAILABLE')) {
           setError("Google's servers are busy. The system tried 3 times automatically. Please wait a moment and try again.");
         } else if (err.message.includes('429') || err.message.includes('quota') || err.message.includes('RESOURCE_EXHAUSTED')) {
-          setError("API 配额已用完。请检查：1) 浏览器控制台查看实际使用的 API Key 2) Google Cloud Console 查看配额 3) 创建新的 API Key 或等待 24 小时重置。详细说明请查看 DEBUG_API_KEY.md");
+          setError("API quota exceeded. Solutions: 1) Wait 24 hours for quota reset 2) Create a new API Key 3) Check browser console for the API Key in use 4) Check Google Cloud Console for quota usage. See DEBUG_API_KEY.md for details.");
         } else if (err.message.includes('API key not valid') || err.message.includes('403')) {
           setError("API Key 无效。请检查 Vercel 环境变量是否正确设置。查看浏览器控制台了解详情。");
         } else {
