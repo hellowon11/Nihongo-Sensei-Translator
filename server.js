@@ -16,6 +16,16 @@ app.use(cors({
 }));
 app.use(express.json());
 
+// Add request logging middleware
+app.use((req, res, next) => {
+  console.log(`[API] ${req.method} ${req.path}`, {
+    body: req.body,
+    query: req.query,
+    headers: req.headers['content-type']
+  });
+  next();
+});
+
 // Get or create user
 app.post('/api/user', async (req, res) => {
   try {

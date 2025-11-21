@@ -27,13 +27,33 @@ const API_BASE = getAPIBase();
 
 export const userAPI = {
   async createOrGet(username: string): Promise<{ userId: string; username: string }> {
-    const response = await fetch(`${API_BASE}/user`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username })
-    });
-    if (!response.ok) throw new Error('Failed to create/get user');
-    return response.json();
+    console.log(`[Frontend] Attempting to login with username: ${username}`);
+    console.log(`[Frontend] API Base URL: ${API_BASE}`);
+    
+    try {
+      const response = await fetch(`${API_BASE}/user`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username })
+      });
+      
+      console.log(`[Frontend] Response status: ${response.status}`);
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error(`[Frontend] API Error: ${response.status} - ${errorText}`);
+        throw new Error(`Failed to create/get user: ${response.status} - ${errorText}`);
+      }
+      
+      const data = await response.json();
+      console.log(`[Frontend] Login successful:`, data);
+      return data;
+    } catch (error: any) {
+      console.error(`[Frontend] Login error:`, error);
+      console.error(`[Frontend] Error message:`, error.message);
+      console.error(`[Frontend] API Base URL was: ${API_BASE}`);
+      throw error;
+    }
   }
 };
 

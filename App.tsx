@@ -301,15 +301,28 @@ export const App: React.FC = () => {
     }
 
     try {
+      console.log(`[App] Starting login for: ${username.trim()}`);
       const user = await userAPI.createOrGet(username.trim());
+      console.log(`[App] Login successful, user data:`, user);
+      
       setUserId(user.userId);
       setUsername(user.username);
       setShowLogin(false);
       localStorage.setItem('nihongo-user-id', user.userId);
       localStorage.setItem('nihongo-username', user.username);
-    } catch (e) {
-      console.error("Failed to login", e);
-      alert("Failed to login. Please try again.");
+      
+      console.log(`[App] User logged in successfully: ${user.userId}`);
+    } catch (e: any) {
+      console.error("[App] Login failed:", e);
+      console.error("[App] Error details:", {
+        message: e.message,
+        stack: e.stack,
+        name: e.name
+      });
+      
+      // Show more detailed error message
+      const errorMsg = e.message || "Failed to login. Please try again.";
+      alert(`Login failed: ${errorMsg}\n\nPlease check:\n1. Network connection\n2. Vercel deployment status\n3. Browser console for details`);
     }
   };
 

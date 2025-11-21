@@ -47,7 +47,7 @@ export const analyzeJapanese = async (input: string): Promise<WordData> => {
     const url = `${BASE_URL}/models/${TEXT_MODEL}:generateContent?key=${apiKey}`;
     
     const prompt = `You are an expert Japanese language tutor. Analyze: "${input}".
-
+    
 Tasks:
 1. If English/Chinese: translate to most common Japanese. If Japanese: analyze deeply.
 2. Create intelligent "visual_prompt" (1-2 sentences) for mnemonic image: analyze meaning, kanji components, cultural context. Use Japanese cultural elements, memory techniques. Make it vivid and memorable.
@@ -56,24 +56,24 @@ Tasks:
 5. List alternative readings with usage context.
 6. Deep breakdown: grammar, kanji etymology, cultural nuances, common mistakes, when to use.
 7. Cultural note: historical background, daily usage, interesting facts.
-
+    
 Return JSON.`;
 
     const body = {
       contents: [{ parts: [{ text: prompt }] }],
       generationConfig: {
-        responseMimeType: "application/json",
-        responseSchema: {
+      responseMimeType: "application/json",
+      responseSchema: {
           type: "OBJECT",
-          properties: {
+        properties: {
             word: { type: "STRING", description: "The Japanese Word/Kanji" },
             reading: { type: "STRING", description: "Primary Hiragana/Katakana reading" },
             romaji: { type: "STRING", description: "Romaji for primary reading" },
-            alternative_readings: { 
+          alternative_readings: { 
               type: "ARRAY", 
               items: { type: "STRING" }, 
-              description: "List of other common readings. Max 3." 
-            },
+            description: "List of other common readings. Max 3." 
+          },
             meaning_en: { type: "STRING", description: "English definition (short)" },
             meaning_zh: { type: "STRING", description: "Chinese definition (short)" },
             part_of_speech: { type: "STRING", description: "Noun, Verb, etc." },
@@ -82,11 +82,11 @@ Return JSON.`;
               type: "STRING", 
               description: "ULTRA-INTELLIGENT visual description for mnemonic image generation. Analyze the word's meaning, kanji components, cultural significance, and etymology first. Create a vivid, culturally authentic, and unforgettable visual that uses memory techniques (visual puns, associations, cultural symbols). Include specific Japanese cultural elements (traditional architecture, seasonal items, cultural practices). Should be 1-2 sentences with rich details about colors, textures, settings, lighting, composition, and cultural context. Must be optimized for creating the most memorable learning image possible." 
             },
-            sentences: {
+          sentences: {
               type: "ARRAY",
-              items: {
+            items: {
                 type: "OBJECT",
-                properties: {
+              properties: {
                   japanese: { 
                     type: "STRING", 
                     description: "Natural, authentic Japanese sentence showing practical usage in real contexts. Mix formal and casual examples." 
@@ -112,14 +112,14 @@ Return JSON.`;
                     enum: ['formal', 'casual', 'idiom'], 
                     description: "The tone/register of the sentence. 'casual' should sound like real spoken Japanese between friends." 
                   }
-                }
               }
-            },
-            related_vocabulary: {
+            }
+          },
+          related_vocabulary: {
               type: "ARRAY",
-              items: {
+            items: {
                 type: "OBJECT",
-                properties: {
+              properties: {
                   word: { 
                     type: "STRING", 
                     description: "Related Japanese word that is semantically connected or commonly used together" 
@@ -136,9 +136,9 @@ Return JSON.`;
                     type: "STRING", 
                     description: "Relationship type: Synonym, Antonym, Compound, Related Concept, Commonly Used Together, etc." 
                   }
-                }
               }
-            },
+            }
+          },
             breakdown: { 
               type: "STRING", 
               description: "Deep, intelligent, and engaging explanation covering grammar structure, kanji etymology (if applicable), cultural context, usage nuances, common learner mistakes, and when to use vs when not to use. Make it memorable and helpful, not just dry facts." 
@@ -147,10 +147,10 @@ Return JSON.`;
               type: "STRING", 
               description: "Fascinating cultural insights including historical background, cultural significance, how Japanese people actually use this word in daily life, interesting facts or stories, and seasonal/cultural context if applicable." 
             },
-          },
-          required: ["word", "reading", "romaji", "meaning_en", "meaning_zh", "sentences", "breakdown", "visual_prompt"]
-        }
+        },
+        required: ["word", "reading", "romaji", "meaning_en", "meaning_zh", "sentences", "breakdown", "visual_prompt"]
       }
+    }
     };
 
     const response = await fetch(url, {
@@ -162,18 +162,18 @@ Return JSON.`;
     if (!response.ok) {
       const errorText = await response.text();
       throw new Error(`Gemini API Error (${response.status}): ${errorText}`);
-    }
+  }
 
     const data = await response.json();
     const jsonText = data.candidates?.[0]?.content?.parts?.[0]?.text;
     
     if (!jsonText) throw new Error("No text returned from Gemini");
 
-    return {
+  return {
       ...JSON.parse(jsonText),
       id: generateUUID(),
-      timestamp: Date.now()
-    };
+    timestamp: Date.now()
+  };
   });
 };
 
@@ -199,7 +199,7 @@ export const generateMnemonicImage = async (
     const seed = wordId ? 
       (wordId.split('-').reduce((acc, val) => acc + parseInt(val, 16) || 0, 0) % 1000000) :
       (Date.now() + Math.floor(Math.random() * 10000));
-    
+  
     // Intelligent style selection based on part of speech
     let styleEnhancement = "";
     if (partOfSpeech) {
@@ -224,7 +224,7 @@ export const generateMnemonicImage = async (
       ${styleEnhancement}
       Japanese aesthetic, minimalist, soft lighting, warm colors, 
       high quality illustration, white background, educational visual`;
-    
+  
     const encodedPrompt = encodeURIComponent(enhancedPrompt);
     
     // Optimized parameters for faster generation:
@@ -240,8 +240,8 @@ export const generateMnemonicImage = async (
     if (imageCache.size > 100) {
       const firstKey = imageCache.keys().next().value;
       imageCache.delete(firstKey);
-    }
-    
+  }
+  
     return imageUrl;
   } catch (e) {
     console.warn("Image generation error", e);
