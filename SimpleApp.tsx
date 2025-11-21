@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-const API_KEY = "AIzaSyAK5btZ9I_06Ipd7IX5BwBs1wdTBbY6Dik"; // Your working key
+const API_KEY = "AIzaSyAPfKCUt8oDMeE1V5RumNqlUGFyccHnObM"; // Your working key
 
 export const App = () => {
   const [input, setInput] = useState('');
