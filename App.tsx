@@ -319,6 +319,12 @@ export const App: React.FC = () => {
     setShowLogin(true);
     setSearchHistory([]);
     setNotebook([]);
+    setCurrentData(null);
+    // Clear localStorage
+    localStorage.removeItem('nihongo-user-id');
+    localStorage.removeItem('nihongo-username');
+    localStorage.removeItem('nihongo-search-history');
+    setNotebook([]);
     localStorage.removeItem('nihongo-user-id');
     localStorage.removeItem('nihongo-username');
   };

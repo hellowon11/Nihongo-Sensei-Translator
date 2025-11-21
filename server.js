@@ -25,11 +25,16 @@ app.post('/api/user', async (req, res) => {
     }
     
     const userId = username.trim().toLowerCase();
+    console.log(`[API] Creating/getting user: ${userId}`);
+    
     const userData = await userService.getOrCreate(userId);
+    
+    console.log(`[API] User data retrieved:`, { userId: userData.userId, hasNotebook: !!userData.notebook, hasHistory: !!userData.searchHistory });
     
     res.json({ userId, username: userId });
   } catch (error) {
     console.error('Error creating user:', error);
+    console.error('Error stack:', error.stack);
     res.status(500).json({ error: 'Failed to create user', details: error.message });
   }
 });

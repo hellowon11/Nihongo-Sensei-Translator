@@ -1,0 +1,52 @@
+==========================================
+Vercel 环境变量配置 - Supabase
+==========================================
+
+在 Vercel 项目设置 → Settings → Environment Variables 中添加以下变量：
+
+--------------------------------------------------
+变量 1: SUPABASE_URL
+--------------------------------------------------
+Key: SUPABASE_URL
+Value: https://hogpxvwutshsqwesxbpn.supabase.co
+环境: ✅ Production  ✅ Preview  ✅ Development
+
+--------------------------------------------------
+变量 2: SUPABASE_ANON_KEY
+--------------------------------------------------
+Key: SUPABASE_ANON_KEY
+Value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhvZ3B4dnd1dHNoc3F3ZXN4YnBuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM3MTM2NTIsImV4cCI6MjA3OTI4OTY1Mn0.HNkme5iPMotpQwO-X1nSHugMaPk-o5UF9Fw_qF8Ys_E
+环境: ✅ Production  ✅ Preview  ✅ Development
+
+==========================================
+配置步骤
+==========================================
+
+1. 登录 Vercel: https://vercel.com
+2. 选择项目: Nihongo-Sensei-Translator
+3. 点击: Settings → Environment Variables
+4. 添加第一个变量:
+   - Key: SUPABASE_URL
+   - Value: https://hogpxvwutshsqwesxbpn.supabase.co
+   - 环境: 全选
+   - 点击 Add
+5. 添加第二个变量:
+   - Key: SUPABASE_ANON_KEY
+   - Value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhvZ3B4dnd1dHNoc3F3ZXN4YnBuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM3MTM2NTIsImV4cCI6MjA3OTI4OTY1Mn0.HNkme5iPMotpQwO-X1nSHugMaPk-o5UF9Fw_qF8Ys_E
+   - 环境: 全选
+   - 点击 Add
+6. 重新部署:
+   - 点击 Deployments
+   - 选择最新部署
+   - 点击 ... → Redeploy
+
+==========================================
+重要提示
+==========================================
+
+⚠️ 确保数据库表已创建
+- 在 Supabase Dashboard → SQL Editor
+- 运行 supabase-setup.sql 中的 SQL 脚本
+
+==========================================
+

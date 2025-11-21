@@ -23,6 +23,7 @@ if (supabaseUrl && supabaseKey) {
 export const userService = {
   async getOrCreate(userId) {
     if (!supabase) {
+      console.warn('Supabase not initialized');
       return { userId, notebook: [], searchHistory: [] };
     }
 
@@ -34,12 +35,45 @@ export const userService = {
         .eq('user_id', userId)
         .single();
 
-      if (error && error.code !== 'PGRST116') { // PGRST116 = not found
+      // PGRST116 = not found, which is OK - we'll create a new user
+      if (error && error.code === 'PGRST116') {
+        console.log(`User ${userId} not found, creating new user...`);
+        
+        // Create new user
+        const { data: newUser, error: insertError } = await supabase
+          .from('users')
+          .insert({
+            user_id: userId,
+            notebook: [],
+            search_history: []
+          })
+          .select()
+          .single();
+
+        if (insertError) {
+          console.error('Error creating user:', insertError);
+          console.error('Insert error details:', JSON.stringify(insertError, null, 2));
+          return { userId, notebook: [], searchHistory: [] };
+        }
+
+        console.log(`Successfully created user: ${userId}`);
+        return {
+          userId: newUser.user_id,
+          notebook: newUser.notebook || [],
+          searchHistory: newUser.search_history || []
+        };
+      }
+
+      // Other errors
+      if (error) {
         console.error('Error fetching user:', error);
+        console.error('Error details:', JSON.stringify(error, null, 2));
         return { userId, notebook: [], searchHistory: [] };
       }
 
+      // User exists
       if (data) {
+        console.log(`User ${userId} found in database`);
         return {
           userId: data.user_id,
           notebook: data.notebook || [],
@@ -47,29 +81,11 @@ export const userService = {
         };
       }
 
-      // Create new user
-      const { data: newUser, error: insertError } = await supabase
-        .from('users')
-        .insert({
-          user_id: userId,
-          notebook: [],
-          search_history: []
-        })
-        .select()
-        .single();
-
-      if (insertError) {
-        console.error('Error creating user:', insertError);
-        return { userId, notebook: [], searchHistory: [] };
-      }
-
-      return {
-        userId: newUser.user_id,
-        notebook: newUser.notebook || [],
-        searchHistory: newUser.search_history || []
-      };
+      // Fallback - shouldn't reach here
+      return { userId, notebook: [], searchHistory: [] };
     } catch (error) {
       console.error('Error in getOrCreate:', error);
+      console.error('Error stack:', error.stack);
       return { userId, notebook: [], searchHistory: [] };
     }
   },
