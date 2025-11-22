@@ -26,6 +26,41 @@ const TEXT_MODEL = "gemini-2.5-flash";
 
 const BASE_URL = "https://generativelanguage.googleapis.com/v1beta";
 
+// Helper function to extract and clean JSON from API response
+// Handles cases where JSON might be wrapped in markdown code blocks or have extra text
+const extractJSON = (text: string): any => {
+  if (!text) {
+    throw new Error("Empty response from API");
+  }
+
+  // Remove markdown code blocks if present
+  let cleaned = text.trim();
+  
+  // Remove ```json and ``` markers
+  cleaned = cleaned.replace(/^```json\s*/i, '');
+  cleaned = cleaned.replace(/^```\s*/i, '');
+  cleaned = cleaned.replace(/\s*```$/i, '');
+  cleaned = cleaned.trim();
+
+  // Try to find JSON object in the text (in case there's extra text before/after)
+  const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+  if (jsonMatch) {
+    cleaned = jsonMatch[0];
+  }
+
+  try {
+    return JSON.parse(cleaned);
+  } catch (error: any) {
+    console.error('[Gemini Service] JSON Parse Error:');
+    console.error('[Gemini Service] Original text length:', text.length);
+    console.error('[Gemini Service] Cleaned text length:', cleaned.length);
+    console.error('[Gemini Service] Error position:', error.message);
+    console.error('[Gemini Service] Text preview (first 500 chars):', text.substring(0, 500));
+    console.error('[Gemini Service] Cleaned text preview (first 500 chars):', cleaned.substring(0, 500));
+    throw new Error(`Failed to parse JSON response: ${error.message}. Response preview: ${cleaned.substring(0, 200)}...`);
+  }
+};
+
 // Retry helper with exponential backoff
 const retryWithBackoff = async <T>(
   fn: () => Promise<T>,
@@ -197,8 +232,11 @@ Return JSON.`;
     
     if (!jsonText) throw new Error("No text returned from Gemini");
 
+    // Extract and parse JSON with error handling
+    const parsedData = extractJSON(jsonText);
+
   return {
-      ...JSON.parse(jsonText),
+      ...parsedData,
       id: generateUUID(),
     timestamp: Date.now()
   };
@@ -421,7 +459,8 @@ Return JSON with an array of word analyses if multiple words are found, or a sin
     
     if (!jsonText) throw new Error("No text returned from Gemini Vision API");
 
-    const result = JSON.parse(jsonText);
+    // Extract and parse JSON with error handling
+    const result = extractJSON(jsonText);
     
     // Return the first word found, or merge all words if multiple
     if (result.words && result.words.length > 0) {
