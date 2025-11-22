@@ -87,16 +87,76 @@ const extractJSON = (text: string): any => {
     
     // Pattern: comma followed by incomplete content (no closing bracket/brace)
     // This catches cases where array element starts but is cut off
+    // More aggressive: find and remove incomplete array elements
     const incompleteElementPattern = /,\s*\{[^}]*$/;
     if (incompleteElementPattern.test(fixed)) {
-      // Find the last complete element before the incomplete one
-      // Look backwards from the end to find the last complete closing brace/bracket
-      let lastCompletePos = -1;
-      let depth = 0;
+      // Find the position where the incomplete element starts
+      // Look for the last comma before an incomplete object
+      let incompleteStart = -1;
       let inString = false;
       let escapeNext = false;
       
+      // Find the start of the incomplete element (the comma before it)
       for (let i = fixed.length - 1; i >= 0; i--) {
+        const char = fixed[i];
+        
+        if (escapeNext) {
+          escapeNext = false;
+          continue;
+        }
+        
+        if (char === '\\') {
+          escapeNext = true;
+          continue;
+        }
+        
+        if (char === '"') {
+          inString = !inString;
+          continue;
+        }
+        
+        if (!inString && char === ',') {
+          // Check if this comma is followed by an incomplete object
+          let j = i + 1;
+          while (j < fixed.length && /\s/.test(fixed[j])) j++;
+          if (j < fixed.length && fixed[j] === '{') {
+            // Check if this object is complete
+            let objDepth = 0;
+            let foundClose = false;
+            for (let k = j; k < fixed.length; k++) {
+              if (fixed[k] === '{') objDepth++;
+              else if (fixed[k] === '}') {
+                objDepth--;
+                if (objDepth === 0) {
+                  foundClose = true;
+                  break;
+                }
+              }
+            }
+            if (!foundClose) {
+              // This is an incomplete object, remove it
+              incompleteStart = i;
+              break;
+            }
+          }
+        }
+      }
+      
+      if (incompleteStart >= 0) {
+        // Remove the incomplete element (including the comma)
+        fixed = fixed.substring(0, incompleteStart);
+        console.log('[Gemini Service] Removed incomplete array element starting at position', incompleteStart);
+      }
+    }
+    
+    // Also handle incomplete elements in a different way: find last complete element
+    // Look backwards from the end to find the last complete closing brace/bracket
+    let lastCompletePos = -1;
+    let depth = 0;
+    inString = false;
+    escapeNext = false;
+    
+    for (let i = fixed.length - 1; i >= 0; i--) {
         const char = fixed[i];
         
         if (escapeNext) {
