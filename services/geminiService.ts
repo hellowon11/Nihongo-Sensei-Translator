@@ -212,7 +212,6 @@ const extractJSON = (text: string): any => {
           }
         }
       }
-    }
     
     // Fix 2: Try to close unclosed arrays/objects intelligently
     // Count braces and brackets, but be smart about nested structures
