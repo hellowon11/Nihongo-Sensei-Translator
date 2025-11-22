@@ -70,33 +70,149 @@ const extractJSON = (text: string): any => {
     // Try to fix common JSON issues
     let fixed = cleaned;
     
-    // Fix 1: Try to close unclosed arrays/objects
-    const openBraces = (fixed.match(/\{/g) || []).length;
-    const closeBraces = (fixed.match(/\}/g) || []).length;
-    const openBrackets = (fixed.match(/\[/g) || []).length;
-    const closeBrackets = (fixed.match(/\]/g) || []).length;
+    // Fix 1: Remove incomplete trailing content (common when response is truncated)
+    // Look for incomplete strings, arrays, or objects at the end
+    fixed = fixed.replace(/,\s*"[^"]*$/, ''); // Remove incomplete string at end
+    fixed = fixed.replace(/,\s*\{[^}]*$/, ''); // Remove incomplete object at end
+    fixed = fixed.replace(/,\s*\[[^\]]*$/, ''); // Remove incomplete array at end
     
-    // Add missing closing brackets
-    if (openBrackets > closeBrackets) {
-      fixed += ']'.repeat(openBrackets - closeBrackets);
-      console.log('[Gemini Service] Added', openBrackets - closeBrackets, 'missing closing brackets');
+    // Fix 2: Try to close unclosed arrays/objects intelligently
+    // Count braces and brackets, but be smart about nested structures
+    let braceCount = 0;
+    let bracketCount = 0;
+    let inString = false;
+    let escapeNext = false;
+    
+    for (let i = 0; i < fixed.length; i++) {
+      const char = fixed[i];
+      
+      if (escapeNext) {
+        escapeNext = false;
+        continue;
+      }
+      
+      if (char === '\\') {
+        escapeNext = true;
+        continue;
+      }
+      
+      if (char === '"') {
+        inString = !inString;
+        continue;
+      }
+      
+      if (!inString) {
+        if (char === '{') braceCount++;
+        else if (char === '}') braceCount--;
+        else if (char === '[') bracketCount++;
+        else if (char === ']') bracketCount--;
+      }
+    }
+    
+    // Remove trailing incomplete elements before closing
+    // If we're in the middle of an array element, remove it
+    if (bracketCount > 0 || braceCount > 0) {
+      // Try to find and remove incomplete trailing content
+      const lastComma = fixed.lastIndexOf(',');
+      const lastOpenBracket = fixed.lastIndexOf('[');
+      const lastOpenBrace = fixed.lastIndexOf('{');
+      
+      if (lastComma > Math.max(lastOpenBracket, lastOpenBrace)) {
+        // There's a trailing comma, might be an incomplete element
+        // Try removing everything after the last complete element
+        let testFixed = fixed;
+        let removed = false;
+        
+        // Try removing trailing comma and incomplete content
+        testFixed = testFixed.replace(/,\s*$/, '');
+        if (testFixed !== fixed) {
+          fixed = testFixed;
+          removed = true;
+        }
+        
+        // If still broken, try removing the last incomplete object/array element
+        if (!removed) {
+          const match = fixed.match(/(.*),\s*\{[^}]*$/);
+          if (match) {
+            fixed = match[1];
+            removed = true;
+          }
+        }
+        
+        if (!removed) {
+          const match = fixed.match(/(.*),\s*\[[^\]]*$/);
+          if (match) {
+            fixed = match[1];
+            removed = true;
+          }
+        }
+      }
+    }
+    
+    // Recalculate counts after cleanup
+    braceCount = 0;
+    bracketCount = 0;
+    inString = false;
+    escapeNext = false;
+    
+    for (let i = 0; i < fixed.length; i++) {
+      const char = fixed[i];
+      if (escapeNext) {
+        escapeNext = false;
+        continue;
+      }
+      if (char === '\\') {
+        escapeNext = true;
+        continue;
+      }
+      if (char === '"') {
+        inString = !inString;
+        continue;
+      }
+      if (!inString) {
+        if (char === '{') braceCount++;
+        else if (char === '}') braceCount--;
+        else if (char === '[') bracketCount++;
+        else if (char === ']') bracketCount--;
+      }
+    }
+    
+    // Add missing closing brackets (in reverse order)
+    if (bracketCount > 0) {
+      fixed += ']'.repeat(bracketCount);
+      console.log('[Gemini Service] Added', bracketCount, 'missing closing brackets');
     }
     
     // Add missing closing braces
-    if (openBraces > closeBraces) {
-      fixed += '}'.repeat(openBraces - closeBraces);
-      console.log('[Gemini Service] Added', openBraces - closeBraces, 'missing closing braces');
+    if (braceCount > 0) {
+      fixed += '}'.repeat(braceCount);
+      console.log('[Gemini Service] Added', braceCount, 'missing closing braces');
     }
     
-    // Fix 2: Try to fix trailing commas in arrays/objects
+    // Fix 3: Remove trailing commas in arrays/objects
     fixed = fixed.replace(/,(\s*[}\]])/g, '$1');
     
     // Try parsing the fixed version
     try {
       console.log('[Gemini Service] Attempting to parse fixed JSON...');
-      return JSON.parse(fixed);
+      const parsed = JSON.parse(fixed);
+      console.log('[Gemini Service] Successfully parsed fixed JSON!');
+      return parsed;
     } catch (fixError: any) {
       console.error('[Gemini Service] Fixed version also failed:', fixError.message);
+      
+      // Last resort: Try to extract a valid partial JSON
+      // Find the last complete object/array and use that
+      const lastCompleteBrace = fixed.lastIndexOf('}');
+      if (lastCompleteBrace > 0) {
+        try {
+          const partial = fixed.substring(0, lastCompleteBrace + 1);
+          console.log('[Gemini Service] Trying to parse partial JSON (up to last complete object)...');
+          return JSON.parse(partial);
+        } catch (e) {
+          // Ignore
+        }
+      }
     }
     
     // If all fixes fail, show detailed error
@@ -147,7 +263,7 @@ Return JSON.`;
         temperature: 0.7, // Lower temperature for faster, more consistent responses
         topP: 0.9,
         topK: 40,
-        maxOutputTokens: 2048, // Limit output for faster response
+        maxOutputTokens: 4096, // Increased to prevent JSON truncation
         responseMimeType: "application/json",
         responseSchema: {
           type: "OBJECT",
