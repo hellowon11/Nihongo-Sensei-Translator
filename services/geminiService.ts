@@ -22,7 +22,7 @@ const getApiKey = () => {
 };
 
 // Use the fastest model for better performance
-const TEXT_MODEL = "gemini-2.0-flash-exp"; 
+const TEXT_MODEL = "gemini-2.5-flash"; 
 
 const BASE_URL = "https://generativelanguage.googleapis.com/v1beta";
 
