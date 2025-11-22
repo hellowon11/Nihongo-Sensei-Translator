@@ -52,12 +52,56 @@ const extractJSON = (text: string): any => {
     return JSON.parse(cleaned);
   } catch (error: any) {
     console.error('[Gemini Service] JSON Parse Error:');
+    console.error('[Gemini Service] Error message:', error.message);
     console.error('[Gemini Service] Original text length:', text.length);
     console.error('[Gemini Service] Cleaned text length:', cleaned.length);
-    console.error('[Gemini Service] Error position:', error.message);
-    console.error('[Gemini Service] Text preview (first 500 chars):', text.substring(0, 500));
-    console.error('[Gemini Service] Cleaned text preview (first 500 chars):', cleaned.substring(0, 500));
-    throw new Error(`Failed to parse JSON response: ${error.message}. Response preview: ${cleaned.substring(0, 200)}...`);
+    
+    // Extract error position if available
+    const positionMatch = error.message.match(/position (\d+)/);
+    if (positionMatch) {
+      const errorPos = parseInt(positionMatch[1]);
+      const start = Math.max(0, errorPos - 100);
+      const end = Math.min(cleaned.length, errorPos + 100);
+      console.error('[Gemini Service] Error context (around position', errorPos, '):');
+      console.error('[Gemini Service]', cleaned.substring(start, end));
+      console.error('[Gemini Service]', ' '.repeat(Math.min(100, errorPos - start)) + '^');
+    }
+    
+    // Try to fix common JSON issues
+    let fixed = cleaned;
+    
+    // Fix 1: Try to close unclosed arrays/objects
+    const openBraces = (fixed.match(/\{/g) || []).length;
+    const closeBraces = (fixed.match(/\}/g) || []).length;
+    const openBrackets = (fixed.match(/\[/g) || []).length;
+    const closeBrackets = (fixed.match(/\]/g) || []).length;
+    
+    // Add missing closing brackets
+    if (openBrackets > closeBrackets) {
+      fixed += ']'.repeat(openBrackets - closeBrackets);
+      console.log('[Gemini Service] Added', openBrackets - closeBrackets, 'missing closing brackets');
+    }
+    
+    // Add missing closing braces
+    if (openBraces > closeBraces) {
+      fixed += '}'.repeat(openBraces - closeBraces);
+      console.log('[Gemini Service] Added', openBraces - closeBraces, 'missing closing braces');
+    }
+    
+    // Fix 2: Try to fix trailing commas in arrays/objects
+    fixed = fixed.replace(/,(\s*[}\]])/g, '$1');
+    
+    // Try parsing the fixed version
+    try {
+      console.log('[Gemini Service] Attempting to parse fixed JSON...');
+      return JSON.parse(fixed);
+    } catch (fixError: any) {
+      console.error('[Gemini Service] Fixed version also failed:', fixError.message);
+    }
+    
+    // If all fixes fail, show detailed error
+    console.error('[Gemini Service] Full cleaned text:', cleaned);
+    throw new Error(`Failed to parse JSON response: ${error.message}. Response length: ${cleaned.length} chars. Preview: ${cleaned.substring(0, 300)}...`);
   }
 };
 
