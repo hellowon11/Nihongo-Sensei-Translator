@@ -3,12 +3,22 @@ import { generateUUID } from "../utils/uuid";
 
 // Get API key from environment variable or fallback
 const getApiKey = () => {
-  // Check for environment variable first (for production)
-  if (typeof process !== 'undefined' && process.env?.GEMINI_API_KEY) {
-    return process.env.GEMINI_API_KEY;
+  // In browser/Vercel environment, use import.meta.env (Vite's way)
+  // Vite replaces import.meta.env.VITE_* at build time
+  const apiKey = import.meta.env.VITE_GEMINI_API_KEY || import.meta.env.GEMINI_API_KEY;
+  
+  // Log for debugging (only first 10 chars for security)
+  if (apiKey) {
+    console.log('[Gemini Service] API Key loaded:', `${apiKey.substring(0, 10)}...${apiKey.substring(apiKey.length - 4)}`);
+  } else {
+    console.warn('[Gemini Service] ⚠️ API Key NOT FOUND in environment variables!');
+    console.warn('[Gemini Service] Checked: import.meta.env.VITE_GEMINI_API_KEY =', import.meta.env.VITE_GEMINI_API_KEY);
+    console.warn('[Gemini Service] Checked: import.meta.env.GEMINI_API_KEY =', import.meta.env.GEMINI_API_KEY);
+    console.warn('[Gemini Service] Using fallback key (may not work if quota exceeded)');
   }
-  // Fallback for development (will be replaced by Vite's define)
-  return import.meta.env.VITE_GEMINI_API_KEY || import.meta.env.GEMINI_API_KEY || "AIzaSyAK5btZ9I_06Ipd7IX5BwBs1wdTBbY6Dik";
+  
+  // Fallback to hardcoded key if env var not set
+  return apiKey || "AIzaSyAK5btZ9I_06Ipd7IX5BwBs1wdTBbY6Dik";
 };
 
 // Use the fastest model for better performance
@@ -158,7 +168,28 @@ Return JSON.`;
 
     if (!response.ok) {
       const errorText = await response.text();
-      throw new Error(`Gemini API Error (${response.status}): ${errorText}`);
+      let errorMessage = `Gemini API Error (${response.status}): ${errorText}`;
+      
+      // Log detailed error for debugging
+      console.error('[Gemini Service] API Error Details:');
+      console.error('[Gemini Service] Status:', response.status);
+      console.error('[Gemini Service] Status Text:', response.statusText);
+      console.error('[Gemini Service] Error Response:', errorText);
+      console.error('[Gemini Service] API Key used:', `${apiKey.substring(0, 10)}...${apiKey.substring(apiKey.length - 4)}`);
+      console.error('[Gemini Service] URL:', url.replace(apiKey, 'KEY_HIDDEN'));
+      
+      // Try to parse error JSON for better error message
+      try {
+        const errorJson = JSON.parse(errorText);
+        if (errorJson.error) {
+          errorMessage = `Gemini API Error (${response.status}): ${errorJson.error.message || errorText}`;
+          console.error('[Gemini Service] Parsed Error:', errorJson.error);
+        }
+      } catch (e) {
+        // Not JSON, use text as is
+      }
+      
+      throw new Error(errorMessage);
   }
 
     const data = await response.json();
@@ -362,7 +393,27 @@ Return JSON with an array of word analyses if multiple words are found, or a sin
 
     if (!response.ok) {
       const errorText = await response.text();
-      throw new Error(`Gemini Vision API Error (${response.status}): ${errorText}`);
+      let errorMessage = `Gemini Vision API Error (${response.status}): ${errorText}`;
+      
+      // Log detailed error for debugging
+      console.error('[Gemini Service] Vision API Error Details:');
+      console.error('[Gemini Service] Status:', response.status);
+      console.error('[Gemini Service] Status Text:', response.statusText);
+      console.error('[Gemini Service] Error Response:', errorText);
+      console.error('[Gemini Service] API Key used:', `${apiKey.substring(0, 10)}...${apiKey.substring(apiKey.length - 4)}`);
+      
+      // Try to parse error JSON for better error message
+      try {
+        const errorJson = JSON.parse(errorText);
+        if (errorJson.error) {
+          errorMessage = `Gemini Vision API Error (${response.status}): ${errorJson.error.message || errorText}`;
+          console.error('[Gemini Service] Parsed Error:', errorJson.error);
+        }
+      } catch (e) {
+        // Not JSON, use text as is
+      }
+      
+      throw new Error(errorMessage);
     }
 
     const data = await response.json();
