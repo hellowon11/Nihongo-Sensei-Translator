@@ -72,9 +72,87 @@ const extractJSON = (text: string): any => {
     
     // Fix 1: Remove incomplete trailing content (common when response is truncated)
     // Look for incomplete strings, arrays, or objects at the end
+    // More aggressive pattern matching to catch truncated content
     fixed = fixed.replace(/,\s*"[^"]*$/, ''); // Remove incomplete string at end
+    fixed = fixed.replace(/,\s*"[^"]*"[^,}\]]*$/, ''); // Remove incomplete string followed by incomplete content
     fixed = fixed.replace(/,\s*\{[^}]*$/, ''); // Remove incomplete object at end
     fixed = fixed.replace(/,\s*\[[^\]]*$/, ''); // Remove incomplete array at end
+    
+    // More aggressive: remove incomplete array elements (common truncation point)
+    // Pattern: comma, whitespace, opening brace, but no closing brace before end
+    fixed = fixed.replace(/,\s*\{[^}]*$/, '');
+    
+    // Pattern: comma, whitespace, opening quote, but string not closed
+    fixed = fixed.replace(/,\s*"[^"]*$/, '');
+    
+    // Pattern: comma followed by incomplete content (no closing bracket/brace)
+    // This catches cases where array element starts but is cut off
+    const incompleteElementPattern = /,\s*\{[^}]*$/;
+    if (incompleteElementPattern.test(fixed)) {
+      // Find the last complete element before the incomplete one
+      // Look backwards from the end to find the last complete closing brace/bracket
+      let lastCompletePos = -1;
+      let depth = 0;
+      let inString = false;
+      let escapeNext = false;
+      
+      for (let i = fixed.length - 1; i >= 0; i--) {
+        const char = fixed[i];
+        
+        if (escapeNext) {
+          escapeNext = false;
+          continue;
+        }
+        
+        if (char === '\\') {
+          escapeNext = true;
+          continue;
+        }
+        
+        if (char === '"') {
+          inString = !inString;
+          continue;
+        }
+        
+        if (!inString) {
+          if (char === '}') depth++;
+          else if (char === '{') {
+            depth--;
+            if (depth === 0 && lastCompletePos === -1) {
+              // Found a complete object, check if it's followed by proper closing
+              // Look ahead to see if there's a closing bracket or comma
+              let j = i + 1;
+              while (j < fixed.length && /\s/.test(fixed[j])) j++;
+              if (j < fixed.length && (fixed[j] === ']' || fixed[j] === ',')) {
+                lastCompletePos = j;
+                break;
+              }
+            }
+          }
+        }
+      }
+      
+      if (lastCompletePos > 0) {
+        // Remove everything after the last complete element
+        fixed = fixed.substring(0, lastCompletePos);
+        // If we removed content, make sure we close the array properly
+        if (!fixed.endsWith(']')) {
+          // Find the last opening bracket and ensure proper closing
+          const lastBracket = fixed.lastIndexOf('[');
+          if (lastBracket >= 0) {
+            // Check if array is properly closed
+            let bracketDepth = 0;
+            for (let i = lastBracket; i < fixed.length; i++) {
+              if (fixed[i] === '[') bracketDepth++;
+              else if (fixed[i] === ']') bracketDepth--;
+            }
+            if (bracketDepth > 0) {
+              fixed += ']';
+            }
+          }
+        }
+      }
+    }
     
     // Fix 2: Try to close unclosed arrays/objects intelligently
     // Count braces and brackets, but be smart about nested structures
