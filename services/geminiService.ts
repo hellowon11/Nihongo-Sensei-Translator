@@ -263,7 +263,7 @@ Return JSON.`;
         temperature: 0.7, // Lower temperature for faster, more consistent responses
         topP: 0.9,
         topK: 40,
-        maxOutputTokens: 4096, // Increased to prevent JSON truncation
+        maxOutputTokens: 8192, // Further increased to prevent JSON truncation in production
         responseMimeType: "application/json",
         responseSchema: {
           type: "OBJECT",
@@ -391,9 +391,19 @@ Return JSON.`;
     
     // Log full response structure for debugging
     console.log('[Gemini Service] Full API Response:', JSON.stringify(data, null, 2));
+    
+    // Check if response was truncated
+    const finishReason = data.candidates?.[0]?.finishReason;
+    console.log('[Gemini Service] Finish reason:', finishReason);
+    
+    if (finishReason === 'MAX_TOKENS' || finishReason === 'OTHER') {
+      console.warn('[Gemini Service] ⚠️ Response may be truncated! Finish reason:', finishReason);
+    }
+    
     console.log('[Gemini Service] Response structure:', {
       hasCandidates: !!data.candidates,
       candidatesLength: data.candidates?.length || 0,
+      finishReason: finishReason,
       firstCandidate: data.candidates?.[0] ? {
         hasContent: !!data.candidates[0].content,
         hasParts: !!data.candidates[0].content?.parts,
@@ -439,6 +449,16 @@ Return JSON.`;
     if (!jsonText) {
       console.error('[Gemini Service] No text found in response. Full response:', JSON.stringify(data, null, 2));
       throw new Error("No text returned from Gemini. Response structure may have changed.");
+    }
+
+    // Log text length and preview for debugging
+    console.log('[Gemini Service] JSON text length:', jsonText.length);
+    console.log('[Gemini Service] JSON text preview (first 500 chars):', jsonText.substring(0, 500));
+    console.log('[Gemini Service] JSON text preview (last 500 chars):', jsonText.substring(Math.max(0, jsonText.length - 500)));
+    
+    // Check if response might be truncated
+    if (finishReason === 'MAX_TOKENS') {
+      console.warn('[Gemini Service] ⚠️ Response was truncated due to MAX_TOKENS. Text length:', jsonText.length);
     }
 
     // Extract and parse JSON with error handling
