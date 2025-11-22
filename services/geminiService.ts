@@ -526,10 +526,7 @@ Return JSON.`;
 
     const data = await response.json();
     
-    // Log full response structure for debugging
-    console.log('[Gemini Service] Full API Response:', JSON.stringify(data, null, 2));
-    
-    // Check if response was truncated
+    // Log response structure for debugging (but not the full response to avoid console spam)
     const finishReason = data.candidates?.[0]?.finishReason;
     console.log('[Gemini Service] Finish reason:', finishReason);
     
@@ -537,6 +534,7 @@ Return JSON.`;
       console.warn('[Gemini Service] ⚠️ Response may be truncated! Finish reason:', finishReason);
     }
     
+    // Log detailed response structure
     console.log('[Gemini Service] Response structure:', {
       hasCandidates: !!data.candidates,
       candidatesLength: data.candidates?.length || 0,
@@ -553,20 +551,28 @@ Return JSON.`;
       } : null
     });
     
+    // If no candidates, log the full response for debugging
+    if (!data.candidates || data.candidates.length === 0) {
+      console.error('[Gemini Service] ⚠️ No candidates in response! Full response:', JSON.stringify(data, null, 2));
+    }
+    
     // Try multiple ways to extract the text/JSON response
     let jsonText: string | null = null;
     
     // Method 1: Standard text field
     if (data.candidates?.[0]?.content?.parts?.[0]?.text) {
       jsonText = data.candidates[0].content.parts[0].text;
+      console.log('[Gemini Service] ✅ Found text in candidates[0].content.parts[0].text');
     }
     // Method 2: Check if response is directly in candidates[0].text
     else if (data.candidates?.[0]?.text) {
       jsonText = data.candidates[0].text;
+      console.log('[Gemini Service] ✅ Found text in candidates[0].text');
     }
     // Method 3: Check if response is in the root
     else if (data.text) {
       jsonText = data.text;
+      console.log('[Gemini Service] ✅ Found text in data.text');
     }
     // Method 4: Check for functionCall or other response formats
     else if (data.candidates?.[0]?.content?.parts?.[0]?.functionCall) {
@@ -579,13 +585,43 @@ Return JSON.`;
       // If the part itself is an object, try to stringify it
       if (typeof firstPart === 'object' && !firstPart.text) {
         jsonText = JSON.stringify(firstPart);
-        console.log('[Gemini Service] Using entire part as JSON:', jsonText.substring(0, 200));
+        console.log('[Gemini Service] ✅ Using entire part as JSON:', jsonText.substring(0, 200));
+      }
+    }
+    // Method 6: Check all parts in all candidates
+    else if (data.candidates && data.candidates.length > 0) {
+      console.log('[Gemini Service] Searching through all candidates and parts...');
+      for (let i = 0; i < data.candidates.length; i++) {
+        const candidate = data.candidates[i];
+        if (candidate.content?.parts) {
+          for (let j = 0; j < candidate.content.parts.length; j++) {
+            const part = candidate.content.parts[j];
+            if (part.text) {
+              jsonText = part.text;
+              console.log(`[Gemini Service] ✅ Found text in candidates[${i}].content.parts[${j}].text`);
+              break;
+            }
+          }
+          if (jsonText) break;
+        }
       }
     }
     
     if (!jsonText) {
-      console.error('[Gemini Service] No text found in response. Full response:', JSON.stringify(data, null, 2));
-      throw new Error("No text returned from Gemini. Response structure may have changed.");
+      console.error('[Gemini Service] ❌ No text found in response!');
+      console.error('[Gemini Service] Full response structure:', JSON.stringify(data, null, 2));
+      console.error('[Gemini Service] Response keys:', Object.keys(data));
+      if (data.candidates?.[0]) {
+        console.error('[Gemini Service] First candidate keys:', Object.keys(data.candidates[0]));
+        if (data.candidates[0].content) {
+          console.error('[Gemini Service] Content keys:', Object.keys(data.candidates[0].content));
+          if (data.candidates[0].content.parts?.[0]) {
+            console.error('[Gemini Service] First part keys:', Object.keys(data.candidates[0].content.parts[0]));
+            console.error('[Gemini Service] First part:', data.candidates[0].content.parts[0]);
+          }
+        }
+      }
+      throw new Error("No text returned from Gemini. Response structure may have changed. Check console for details.");
     }
 
     // Log text length and preview for debugging
