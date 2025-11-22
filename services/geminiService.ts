@@ -228,9 +228,58 @@ Return JSON.`;
   }
 
     const data = await response.json();
-    const jsonText = data.candidates?.[0]?.content?.parts?.[0]?.text;
     
-    if (!jsonText) throw new Error("No text returned from Gemini");
+    // Log full response structure for debugging
+    console.log('[Gemini Service] Full API Response:', JSON.stringify(data, null, 2));
+    console.log('[Gemini Service] Response structure:', {
+      hasCandidates: !!data.candidates,
+      candidatesLength: data.candidates?.length || 0,
+      firstCandidate: data.candidates?.[0] ? {
+        hasContent: !!data.candidates[0].content,
+        hasParts: !!data.candidates[0].content?.parts,
+        partsLength: data.candidates[0].content?.parts?.length || 0,
+        firstPart: data.candidates[0].content?.parts?.[0] ? {
+          hasText: !!data.candidates[0].content.parts[0].text,
+          textLength: data.candidates[0].content.parts[0].text?.length || 0,
+          keys: Object.keys(data.candidates[0].content.parts[0])
+        } : null
+      } : null
+    });
+    
+    // Try multiple ways to extract the text/JSON response
+    let jsonText: string | null = null;
+    
+    // Method 1: Standard text field
+    if (data.candidates?.[0]?.content?.parts?.[0]?.text) {
+      jsonText = data.candidates[0].content.parts[0].text;
+    }
+    // Method 2: Check if response is directly in candidates[0].text
+    else if (data.candidates?.[0]?.text) {
+      jsonText = data.candidates[0].text;
+    }
+    // Method 3: Check if response is in the root
+    else if (data.text) {
+      jsonText = data.text;
+    }
+    // Method 4: Check for functionCall or other response formats
+    else if (data.candidates?.[0]?.content?.parts?.[0]?.functionCall) {
+      console.warn('[Gemini Service] Response contains functionCall instead of text');
+      throw new Error("API returned functionCall instead of text. This may indicate a schema mismatch.");
+    }
+    // Method 5: Check if the entire response is the JSON (when using responseMimeType: application/json)
+    else if (data.candidates?.[0]?.content?.parts?.[0]) {
+      const firstPart = data.candidates[0].content.parts[0];
+      // If the part itself is an object, try to stringify it
+      if (typeof firstPart === 'object' && !firstPart.text) {
+        jsonText = JSON.stringify(firstPart);
+        console.log('[Gemini Service] Using entire part as JSON:', jsonText.substring(0, 200));
+      }
+    }
+    
+    if (!jsonText) {
+      console.error('[Gemini Service] No text found in response. Full response:', JSON.stringify(data, null, 2));
+      throw new Error("No text returned from Gemini. Response structure may have changed.");
+    }
 
     // Extract and parse JSON with error handling
     const parsedData = extractJSON(jsonText);
