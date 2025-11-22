@@ -7,7 +7,7 @@
 
 **值**: 
 ```
-AIzaSyBSDfNgdxsRTSdwvfMsE-fN09LvhSv2v1o
+AIzaSyAK5btZ9I_06Ipd7IX5BwBs1wdTBbY6Dik
 ```
 
 **设置位置**: 
@@ -54,7 +54,7 @@ eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhvZ3B4dnd
 #### 变量 1: VITE_GEMINI_API_KEY
 ```
 Key: VITE_GEMINI_API_KEY
-Value: AIzaSyBSDfNgdxsRTSdwvfMsE-fN09LvhSv2v1o
+Value: AIzaSyAK5btZ9I_06Ipd7IX5BwBs1wdTBbY6Dik
 Environment: ✅ Production ✅ Preview ✅ Development
 ```
 
@@ -100,7 +100,7 @@ Environment: ✅ Production ✅ Preview ✅ Development
 
 ```env
 # Google Gemini API Key
-VITE_GEMINI_API_KEY=AIzaSyBSDfNgdxsRTSdwvfMsE-fN09LvhSv2v1o
+VITE_GEMINI_API_KEY=AIzaSyAK5btZ9I_06Ipd7IX5BwBs1wdTBbY6Dik
 
 # Supabase Configuration
 VITE_SUPABASE_URL=https://hogpxvwutshsqwesxbpn.supabase.co
