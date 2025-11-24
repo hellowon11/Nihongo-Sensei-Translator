@@ -382,51 +382,67 @@ export const App: React.FC = () => {
   const shareWord = async (word: WordData) => {
     const websiteUrl = 'https://nihongosensei.vercel.app';
     
-    // Build comprehensive share text with more information
-    let shareText = `🇯🇵 ${word.word} (${word.reading})\n`;
+    // Build comprehensive and beautifully formatted share text
+    let shareText = `🇯🇵 日语学习 - Japanese Learning\n\n`;
+    
+    // Word information
+    shareText += `【单词 Word】\n`;
+    shareText += `${word.word} (${word.reading})\n`;
     shareText += `📖 ${word.romaji}\n\n`;
     
-    shareText += `💬 Meaning:\n`;
-    shareText += `English: ${word.meaning_en}\n`;
+    // Meanings
+    shareText += `【含义 Meaning】\n`;
+    shareText += `🇺🇸 English: ${word.meaning_en}\n`;
     if (word.meaning_zh) {
-      shareText += `中文: ${word.meaning_zh}\n`;
+      shareText += `🇨🇳 中文: ${word.meaning_zh}\n`;
     }
     shareText += `\n`;
     
-    if (word.part_of_speech) {
-      shareText += `📝 Part of Speech: ${word.part_of_speech}\n`;
-    }
-    if (word.jlpt_level) {
-      shareText += `📚 JLPT Level: ${word.jlpt_level}\n`;
+    // Additional info
+    if (word.part_of_speech || word.jlpt_level) {
+      shareText += `【详细信息 Details】\n`;
+      if (word.part_of_speech) {
+        shareText += `词性: ${word.part_of_speech}\n`;
+      }
+      if (word.jlpt_level) {
+        shareText += `JLPT级别: ${word.jlpt_level}\n`;
+      }
+      shareText += `\n`;
     }
     
-    // Add an example sentence if available
+    // Example sentence
     if (word.sentences && word.sentences.length > 0) {
       const example = word.sentences[0];
-      shareText += `\n📌 Example:\n`;
-      shareText += `${example.japanese}\n`;
-      shareText += `${example.romaji}\n`;
-      shareText += `${example.english}\n`;
+      shareText += `【例句 Example】\n`;
+      shareText += `🇯🇵 ${example.japanese}\n`;
+      shareText += `📖 ${example.romaji}\n`;
+      shareText += `🇺🇸 ${example.english}\n`;
       if (example.chinese) {
-        shareText += `${example.chinese}\n`;
+        shareText += `🇨🇳 ${example.chinese}\n`;
       }
+      shareText += `\n`;
     }
     
-    shareText += `\n━━━━━━━━━━━━━━━━━━━━\n`;
-    shareText += `✨ Learn Japanese with Nihongo Sensei!\n`;
-    shareText += `🎯 Features:\n`;
-    shareText += `• AI-powered Japanese learning\n`;
-    shareText += `• Visual mnemonics & memory aids\n`;
-    shareText += `• Example sentences & cultural notes\n`;
-    shareText += `• Study mode & notebook\n`;
-    shareText += `\n🌐 ${websiteUrl}`;
+    // App promotion
+    shareText += `━━━━━━━━━━━━━━━━━━━━\n`;
+    shareText += `✨ Nihongo Sensei - AI日语学习助手\n\n`;
+    shareText += `🎯 主要功能 Features:\n`;
+    shareText += `• 🤖 AI智能分析日语单词和汉字\n`;
+    shareText += `• 🎨 视觉记忆法 - 助记图片生成\n`;
+    shareText += `• 📚 丰富例句 - 正式/非正式用法\n`;
+    shareText += `• 📖 文化背景 - 深入了解日本文化\n`;
+    shareText += `• 📝 学习笔记 - 保存和管理单词\n`;
+    shareText += `• 🎓 学习模式 - 闪卡式复习\n`;
+    shareText += `• 🔊 语音发音 - 标准日语发音\n\n`;
+    shareText += `🌐 立即体验: ${websiteUrl}\n`;
+    shareText += `━━━━━━━━━━━━━━━━━━━━`;
     
     // Try native share API first (mobile)
     if (navigator.share) {
       try {
         await navigator.share({ 
           text: shareText,
-          title: `${word.word} - Japanese Learning with Nihongo Sensei`,
+          title: `${word.word} - 日语学习 | Nihongo Sensei`,
           url: websiteUrl
         });
         return;
@@ -441,10 +457,10 @@ export const App: React.FC = () => {
     // Fallback: copy to clipboard
     try {
       await navigator.clipboard.writeText(shareText);
-      alert('Copied to clipboard!');
+      alert('已复制到剪贴板！Copied to clipboard!');
     } catch (e) {
       console.error("Clipboard copy failed", e);
-      alert('Failed to share. Please try again.');
+      alert('分享失败，请重试。Failed to share. Please try again.');
     }
   };
 
