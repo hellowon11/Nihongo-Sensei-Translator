@@ -380,15 +380,53 @@ export const App: React.FC = () => {
   };
 
   const shareWord = async (word: WordData) => {
-    const websiteUrl = 'https://nihongo-sensei-translator.vercel.app';
-    const text = `${word.word} (${word.reading}) - ${word.meaning_en}\n\nLearn Japanese with Nihongo Sensei!\n\nVisit: ${websiteUrl}`;
+    const websiteUrl = 'https://nihongosensei.vercel.app';
+    
+    // Build comprehensive share text with more information
+    let shareText = `🇯🇵 ${word.word} (${word.reading})\n`;
+    shareText += `📖 ${word.romaji}\n\n`;
+    
+    shareText += `💬 Meaning:\n`;
+    shareText += `English: ${word.meaning_en}\n`;
+    if (word.meaning_zh) {
+      shareText += `中文: ${word.meaning_zh}\n`;
+    }
+    shareText += `\n`;
+    
+    if (word.part_of_speech) {
+      shareText += `📝 Part of Speech: ${word.part_of_speech}\n`;
+    }
+    if (word.jlpt_level) {
+      shareText += `📚 JLPT Level: ${word.jlpt_level}\n`;
+    }
+    
+    // Add an example sentence if available
+    if (word.sentences && word.sentences.length > 0) {
+      const example = word.sentences[0];
+      shareText += `\n📌 Example:\n`;
+      shareText += `${example.japanese}\n`;
+      shareText += `${example.romaji}\n`;
+      shareText += `${example.english}\n`;
+      if (example.chinese) {
+        shareText += `${example.chinese}\n`;
+      }
+    }
+    
+    shareText += `\n━━━━━━━━━━━━━━━━━━━━\n`;
+    shareText += `✨ Learn Japanese with Nihongo Sensei!\n`;
+    shareText += `🎯 Features:\n`;
+    shareText += `• AI-powered Japanese learning\n`;
+    shareText += `• Visual mnemonics & memory aids\n`;
+    shareText += `• Example sentences & cultural notes\n`;
+    shareText += `• Study mode & notebook\n`;
+    shareText += `\n🌐 ${websiteUrl}`;
     
     // Try native share API first (mobile)
     if (navigator.share) {
       try {
         await navigator.share({ 
-          text,
-          title: `${word.word} - Japanese Learning`,
+          text: shareText,
+          title: `${word.word} - Japanese Learning with Nihongo Sensei`,
           url: websiteUrl
         });
         return;
@@ -402,7 +440,7 @@ export const App: React.FC = () => {
     
     // Fallback: copy to clipboard
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(shareText);
       alert('Copied to clipboard!');
     } catch (e) {
       console.error("Clipboard copy failed", e);
