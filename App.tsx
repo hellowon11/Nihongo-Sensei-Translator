@@ -409,81 +409,32 @@ export const App: React.FC = () => {
   const shareWord = async (word: WordData) => {
     const baseUrl = 'https://nihongosensei.vercel.app';
     
-    // Encode word information in URL for better sharing compatibility
-    // Many apps (like WhatsApp) only show URL, so we include key info in URL
+    // Simple URL with just the word (shorter and cleaner)
     const encodedWord = encodeURIComponent(word.word);
-    const encodedReading = encodeURIComponent(word.reading);
-    const encodedMeaning = encodeURIComponent(word.meaning_en);
-    const shareUrl = `${baseUrl}?word=${encodedWord}&reading=${encodedReading}&meaning=${encodedMeaning}`;
+    const shareUrl = `${baseUrl}?word=${encodedWord}`;
     
-    // Build comprehensive and beautifully formatted share text
-    // Put the text FIRST so it appears in WhatsApp/other apps
-    let shareText = `🇯🇵 日语学习 - Japanese Learning\n\n`;
-    
-    // Word information
-    shareText += `【单词 Word】\n`;
-    shareText += `${word.word} (${word.reading})\n`;
+    // Build concise English-only share text
+    let shareText = `🇯🇵 ${word.word} (${word.reading})\n`;
     shareText += `📖 ${word.romaji}\n\n`;
+    shareText += `Meaning: ${word.meaning_en}\n\n`;
     
-    // Meanings
-    shareText += `【含义 Meaning】\n`;
-    shareText += `🇺🇸 English: ${word.meaning_en}\n`;
-    if (word.meaning_zh) {
-      shareText += `🇨🇳 中文: ${word.meaning_zh}\n`;
-    }
-    shareText += `\n`;
-    
-    // Additional info
-    if (word.part_of_speech || word.jlpt_level) {
-      shareText += `【详细信息 Details】\n`;
-      if (word.part_of_speech) {
-        shareText += `词性: ${word.part_of_speech}\n`;
-      }
-      if (word.jlpt_level) {
-        shareText += `JLPT级别: ${word.jlpt_level}\n`;
-      }
-      shareText += `\n`;
-    }
-    
-    // Example sentence
+    // Add example if available
     if (word.sentences && word.sentences.length > 0) {
       const example = word.sentences[0];
-      shareText += `【例句 Example】\n`;
-      shareText += `🇯🇵 ${example.japanese}\n`;
-      shareText += `📖 ${example.romaji}\n`;
-      shareText += `🇺🇸 ${example.english}\n`;
-      if (example.chinese) {
-        shareText += `🇨🇳 ${example.chinese}\n`;
-      }
-      shareText += `\n`;
+      shareText += `Example:\n${example.japanese}\n${example.english}\n\n`;
     }
     
-    // App promotion
-    shareText += `━━━━━━━━━━━━━━━━━━━━\n`;
-    shareText += `✨ Nihongo Sensei - AI日语学习助手\n\n`;
-    shareText += `🎯 主要功能 Features:\n`;
-    shareText += `• 🤖 AI智能分析日语单词和汉字\n`;
-    shareText += `• 🎨 视觉记忆法 - 助记图片生成\n`;
-    shareText += `• 📚 丰富例句 - 正式/非正式用法\n`;
-    shareText += `• 📖 文化背景 - 深入了解日本文化\n`;
-    shareText += `• 📝 学习笔记 - 保存和管理单词\n`;
-    shareText += `• 🎓 学习模式 - 闪卡式复习\n`;
-    shareText += `• 🔊 语音发音 - 标准日语发音\n\n`;
-    shareText += `🌐 立即体验: ${shareUrl}\n`;
-    shareText += `━━━━━━━━━━━━━━━━━━━━`;
+    // Brief app promotion
+    shareText += `✨ Learn Japanese with Nihongo Sensei\n`;
+    shareText += `AI-powered learning • Visual mnemonics • Study mode\n\n`;
+    shareText += shareUrl;
     
     // Try native share API first (mobile)
-    // For WhatsApp: Put all content in 'text' field, URL at the end
-    // WhatsApp will show the text content and create a link preview from the URL
     if (navigator.share) {
       try {
-        // Put URL at the end of text so WhatsApp shows both text and link preview
-        const fullShareText = `${shareText}\n\n${shareUrl}`;
         await navigator.share({ 
-          text: fullShareText,
-          title: `${word.word} - 日语学习 | Nihongo Sensei`
-          // Don't use separate 'url' parameter - include it in text instead
-          // This ensures WhatsApp shows the text content
+          text: shareText,
+          title: `${word.word} - Japanese Learning`
         });
         return;
       } catch (e) {
@@ -494,14 +445,13 @@ export const App: React.FC = () => {
       }
     }
     
-    // Fallback: copy to clipboard with both text and URL
+    // Fallback: copy to clipboard
     try {
-      const clipboardText = `${shareText}\n\n${shareUrl}`;
-      await navigator.clipboard.writeText(clipboardText);
-      alert('已复制到剪贴板！Copied to clipboard!');
+      await navigator.clipboard.writeText(shareText);
+      alert('Copied to clipboard!');
     } catch (e) {
       console.error("Clipboard copy failed", e);
-      alert('分享失败，请重试。Failed to share. Please try again.');
+      alert('Failed to share. Please try again.');
     }
   };
 
