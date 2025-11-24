@@ -473,15 +473,17 @@ export const App: React.FC = () => {
     shareText += `━━━━━━━━━━━━━━━━━━━━`;
     
     // Try native share API first (mobile)
-    // For WhatsApp and similar apps, we combine text and URL
+    // For WhatsApp: Put all content in 'text' field, URL at the end
+    // WhatsApp will show the text content and create a link preview from the URL
     if (navigator.share) {
       try {
-        // Combine text and URL - some apps will show both
-        const combinedText = `${shareText}\n\n${shareUrl}`;
+        // Put URL at the end of text so WhatsApp shows both text and link preview
+        const fullShareText = `${shareText}\n\n${shareUrl}`;
         await navigator.share({ 
-          text: combinedText,
-          title: `${word.word} - 日语学习 | Nihongo Sensei`,
-          url: shareUrl
+          text: fullShareText,
+          title: `${word.word} - 日语学习 | Nihongo Sensei`
+          // Don't use separate 'url' parameter - include it in text instead
+          // This ensures WhatsApp shows the text content
         });
         return;
       } catch (e) {
