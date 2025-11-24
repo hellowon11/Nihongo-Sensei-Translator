@@ -409,8 +409,8 @@ export const App: React.FC = () => {
   const shareWord = async (word: WordData) => {
     const baseUrl = 'https://nihongosensei.vercel.app';
     
-    // Just use the homepage URL (no parameters)
-    const shareUrl = baseUrl;
+    // Just use the homepage URL (no parameters) - ensure trailing slash
+    const shareUrl = `${baseUrl}/`;
     
     // Build concise English-only share text
     let shareText = `🇯🇵 ${word.word} (${word.reading})\n`;
