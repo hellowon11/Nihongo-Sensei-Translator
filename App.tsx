@@ -186,6 +186,16 @@ export const App: React.FC = () => {
       setUsername(savedUsername);
       setShowLogin(false);
     }
+    
+    // Check for shared word in URL parameters
+    const urlParams = new URLSearchParams(window.location.search);
+    const sharedWord = urlParams.get('word');
+    if (sharedWord) {
+      // Decode and set the word for auto-search after login
+      const decodedWord = decodeURIComponent(sharedWord);
+      setInput(decodedWord);
+      // Auto-search will happen after user is loaded
+    }
   }, []);
 
   // Load speech synthesis voices on mount
@@ -204,6 +214,23 @@ export const App: React.FC = () => {
       }
     }
   }, []);
+
+  // Auto-search shared word from URL after user is loaded
+  useEffect(() => {
+    if (!userId) return;
+    
+    const urlParams = new URLSearchParams(window.location.search);
+    const sharedWord = urlParams.get('word');
+    if (sharedWord) {
+      const decodedWord = decodeURIComponent(sharedWord);
+      // Small delay to ensure UI is ready
+      setTimeout(() => {
+        handleSearch(undefined, decodedWord);
+        // Clean URL after loading
+        window.history.replaceState({}, '', window.location.pathname);
+      }, 500);
+    }
+  }, [userId]);
 
   // Load data when user is set
   useEffect(() => {
@@ -380,9 +407,17 @@ export const App: React.FC = () => {
   };
 
   const shareWord = async (word: WordData) => {
-    const websiteUrl = 'https://nihongosensei.vercel.app';
+    const baseUrl = 'https://nihongosensei.vercel.app';
+    
+    // Encode word information in URL for better sharing compatibility
+    // Many apps (like WhatsApp) only show URL, so we include key info in URL
+    const encodedWord = encodeURIComponent(word.word);
+    const encodedReading = encodeURIComponent(word.reading);
+    const encodedMeaning = encodeURIComponent(word.meaning_en);
+    const shareUrl = `${baseUrl}?word=${encodedWord}&reading=${encodedReading}&meaning=${encodedMeaning}`;
     
     // Build comprehensive and beautifully formatted share text
+    // Put the text FIRST so it appears in WhatsApp/other apps
     let shareText = `🇯🇵 日语学习 - Japanese Learning\n\n`;
     
     // Word information
@@ -434,16 +469,19 @@ export const App: React.FC = () => {
     shareText += `• 📝 学习笔记 - 保存和管理单词\n`;
     shareText += `• 🎓 学习模式 - 闪卡式复习\n`;
     shareText += `• 🔊 语音发音 - 标准日语发音\n\n`;
-    shareText += `🌐 立即体验: ${websiteUrl}\n`;
+    shareText += `🌐 立即体验: ${shareUrl}\n`;
     shareText += `━━━━━━━━━━━━━━━━━━━━`;
     
     // Try native share API first (mobile)
+    // For WhatsApp and similar apps, we combine text and URL
     if (navigator.share) {
       try {
+        // Combine text and URL - some apps will show both
+        const combinedText = `${shareText}\n\n${shareUrl}`;
         await navigator.share({ 
-          text: shareText,
+          text: combinedText,
           title: `${word.word} - 日语学习 | Nihongo Sensei`,
-          url: websiteUrl
+          url: shareUrl
         });
         return;
       } catch (e) {
@@ -454,9 +492,10 @@ export const App: React.FC = () => {
       }
     }
     
-    // Fallback: copy to clipboard
+    // Fallback: copy to clipboard with both text and URL
     try {
-      await navigator.clipboard.writeText(shareText);
+      const clipboardText = `${shareText}\n\n${shareUrl}`;
+      await navigator.clipboard.writeText(clipboardText);
       alert('已复制到剪贴板！Copied to clipboard!');
     } catch (e) {
       console.error("Clipboard copy failed", e);
