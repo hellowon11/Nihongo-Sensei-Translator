@@ -497,26 +497,32 @@ export const App: React.FC = () => {
         let retryCount = 0;
         const maxRetries = 2;
         
-        const loadImage = (imageUrl: string) => {
+        const loadImage = (imageUrl: string, isRetry: boolean = false) => {
           img.onload = () => {
             setIsGeneratingImage(false);
             setImageError(null);
           };
           img.onerror = () => {
             retryCount++;
-            if (retryCount <= maxRetries) {
-              // Retry with a slight delay and different cache-busting parameter
+            if (retryCount <= maxRetries && !isRetry) {
+              // Try alternative endpoint first
+              const altUrl = imageUrl.replace('image.pollinations.ai', 'pollinations.ai').replace('/prompt/', '/p/');
+              setTimeout(() => {
+                loadImage(altUrl, true);
+              }, 1000);
+            } else if (retryCount <= maxRetries + 1) {
+              // Retry with cache-busting parameter
               setTimeout(() => {
                 const retryUrl = imageUrl.includes('?') 
-                  ? `${imageUrl}&retry=${retryCount}&t=${Date.now()}`
+                  ? `${imageUrl.split('?')[0]}?${imageUrl.split('?')[1]}&retry=${retryCount}&t=${Date.now()}`
                   : `${imageUrl}?retry=${retryCount}&t=${Date.now()}`;
-                img.src = retryUrl;
+                loadImage(retryUrl, true);
               }, 1000 * retryCount);
             } else {
-              // All retries failed
-              setImageError("Image unavailable - service may be temporarily down");
+              // All retries failed - show error but don't block the app
+              setImageError("Image service temporarily unavailable");
               setIsGeneratingImage(false);
-              setImageUrl(null);
+              // Keep imageUrl set so user can still see the card, just without image
             }
           };
           img.src = imageUrl;
@@ -875,9 +881,10 @@ export const App: React.FC = () => {
                          setImageError(null);
                        };
                        retryImg.onerror = () => {
-                         setImageError("Image service unavailable");
-                         setImageUrl(null);
+                         // Final failure - show error but keep UI functional
+                         setImageError("Image service temporarily unavailable");
                          setIsGeneratingImage(false);
+                         // Don't clear imageUrl - let user see the card without image
                        };
                        retryImg.src = retryUrl;
                      }}

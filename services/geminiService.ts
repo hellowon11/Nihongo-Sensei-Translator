@@ -695,15 +695,18 @@ export const generateMnemonicImage = async (
   
     const encodedPrompt = encodeURIComponent(enhancedPrompt);
     
+    // Try multiple image generation services for better reliability
+    // Primary: Pollinations.ai
+    // Fallback: Use placeholder or alternative service
+    
     // Primary service - Pollinations.ai with optimized parameters
-    // Using multiple CDN endpoints for better reliability
-    const endpoints = [
-      `https://image.pollinations.ai/prompt/${encodedPrompt}?width=350&height=350&model=flux&nologo=true&seed=${seed}&private=false&fast=true`,
-      `https://pollinations.ai/p/${encodedPrompt}?width=350&height=350&model=flux&nologo=true&seed=${seed}`
-    ];
+    const primaryUrl = `https://image.pollinations.ai/prompt/${encodedPrompt}?width=350&height=350&model=flux&nologo=true&seed=${seed}&private=false&fast=true`;
+    
+    // Alternative endpoint if primary fails
+    const alternativeUrl = `https://pollinations.ai/p/${encodedPrompt}?width=350&height=350&model=flux&nologo=true&seed=${seed}`;
     
     // Use primary endpoint
-    const imageUrl = endpoints[0];
+    const imageUrl = primaryUrl;
     
     // Cache the URL
     imageCache.set(cacheKey, imageUrl);
