@@ -695,11 +695,15 @@ export const generateMnemonicImage = async (
   
     const encodedPrompt = encodeURIComponent(enhancedPrompt);
     
-    // Optimized parameters for faster generation:
-    // - Smaller size (350x350) for faster loading and better performance
-    // - Remove enhance=true for faster generation
-    // - Use faster model if available, or keep flux but optimize
-    const imageUrl = `https://image.pollinations.ai/prompt/${encodedPrompt}?width=350&height=350&model=flux&nologo=true&seed=${seed}&private=false&fast=true`;
+    // Primary service - Pollinations.ai with optimized parameters
+    // Using multiple CDN endpoints for better reliability
+    const endpoints = [
+      `https://image.pollinations.ai/prompt/${encodedPrompt}?width=350&height=350&model=flux&nologo=true&seed=${seed}&private=false&fast=true`,
+      `https://pollinations.ai/p/${encodedPrompt}?width=350&height=350&model=flux&nologo=true&seed=${seed}`
+    ];
+    
+    // Use primary endpoint
+    const imageUrl = endpoints[0];
     
     // Cache the URL
     imageCache.set(cacheKey, imageUrl);

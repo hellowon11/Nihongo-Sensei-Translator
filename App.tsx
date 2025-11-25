@@ -492,17 +492,37 @@ export const App: React.FC = () => {
         // Set URL immediately to start loading
         setImageUrl(url);
         
-        // Preload in background for faster display
+        // Preload in background for faster display with retry mechanism
         const img = new Image();
-        img.onload = () => {
-          setIsGeneratingImage(false);
+        let retryCount = 0;
+        const maxRetries = 2;
+        
+        const loadImage = (imageUrl: string) => {
+          img.onload = () => {
+            setIsGeneratingImage(false);
+            setImageError(null);
+          };
+          img.onerror = () => {
+            retryCount++;
+            if (retryCount <= maxRetries) {
+              // Retry with a slight delay and different cache-busting parameter
+              setTimeout(() => {
+                const retryUrl = imageUrl.includes('?') 
+                  ? `${imageUrl}&retry=${retryCount}&t=${Date.now()}`
+                  : `${imageUrl}?retry=${retryCount}&t=${Date.now()}`;
+                img.src = retryUrl;
+              }, 1000 * retryCount);
+            } else {
+              // All retries failed
+              setImageError("Image unavailable - service may be temporarily down");
+              setIsGeneratingImage(false);
+              setImageUrl(null);
+            }
+          };
+          img.src = imageUrl;
         };
-        img.onerror = () => {
-          setImageError("Image failed to load");
-          setIsGeneratingImage(false);
-          setImageUrl(null);
-        };
-        img.src = url;
+        
+        loadImage(url);
       } else {
         setImageError("Image unavailable");
         setIsGeneratingImage(false);
@@ -835,12 +855,31 @@ export const App: React.FC = () => {
                      className="w-full h-full object-contain drop-shadow-xl animate-fade-in relative z-10"
                      loading="eager"
                      decoding="async"
-                     onLoad={() => setIsGeneratingImage(false)}
-                     onError={(e) => {
-                       console.error("Image load error");
-                       setImageError("Image failed to load");
-                       setImageUrl(null);
+                     crossOrigin="anonymous"
+                     onLoad={() => {
                        setIsGeneratingImage(false);
+                       setImageError(null);
+                     }}
+                     onError={(e) => {
+                       console.error("Image load error for URL:", imageUrl);
+                       // Try to reload with cache-busting parameter
+                       const retryUrl = imageUrl.includes('?') 
+                         ? `${imageUrl}&retry=${Date.now()}`
+                         : `${imageUrl}?retry=${Date.now()}`;
+                       
+                       // Give it one more try
+                       const retryImg = new Image();
+                       retryImg.onload = () => {
+                         setImageUrl(retryUrl);
+                         setIsGeneratingImage(false);
+                         setImageError(null);
+                       };
+                       retryImg.onerror = () => {
+                         setImageError("Image service unavailable");
+                         setImageUrl(null);
+                         setIsGeneratingImage(false);
+                       };
+                       retryImg.src = retryUrl;
                      }}
                    />
                  ) : (
