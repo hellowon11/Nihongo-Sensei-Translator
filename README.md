@@ -51,20 +51,18 @@ An intelligent Japanese language learning application powered by Google Gemini A
 
 ## Deploy to Production
 
-See [DEPLOY.md](DEPLOY.md) for detailed deployment instructions.
+### Quick Deploy to Vercel (Recommended)
 
-### Quick Deploy (Railway - Recommended)
-
-1. Visit https://railway.app
+1. Visit https://vercel.com
 2. Sign in with GitHub
-3. New Project → Deploy from GitHub
-4. Select your repository
-5. Add environment variables:
+3. Import your repository
+4. Add environment variables:
    - `VITE_GEMINI_API_KEY`: Your Gemini API Key
-   - `NODE_ENV`: `production`
-6. Deploy!
+   - `VITE_SUPABASE_URL`: Your Supabase URL
+   - `VITE_SUPABASE_ANON_KEY`: Your Supabase Anon Key
+5. Deploy!
 
-See [DEPLOY_CHECKLIST.md](DEPLOY_CHECKLIST.md) for a complete deployment checklist.
+📖 **Detailed guides**: See [docs/部署到Vercel.md](docs/部署到Vercel.md) for complete deployment instructions.
 
 ## Project Structure
 
