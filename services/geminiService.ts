@@ -17,8 +17,12 @@ const getApiKey = () => {
     console.warn('[Gemini Service] Using fallback key (may not work if quota exceeded)');
   }
   
-  // Fallback to hardcoded key if env var not set
-  return apiKey || "AIzaSyAK5btZ9I_06Ipd7IX5BwBs1wdTBbY6Dik";
+  // Fallback to empty string - force using environment variable
+  // If no API key is set, throw an error instead of using a leaked key
+  if (!apiKey) {
+    throw new Error("VITE_GEMINI_API_KEY environment variable is not set. Please configure it in Vercel environment variables.");
+  }
+  return apiKey;
 };
 
 // Use the fastest model for better performance

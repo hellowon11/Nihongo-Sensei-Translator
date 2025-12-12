@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 
-const API_KEY = "AIzaSyAK5btZ9I_06Ipd7IX5BwBs1wdTBbY6Dik"; // Your working key
+// Use environment variable instead of hardcoded key
+const API_KEY = import.meta.env.VITE_GEMINI_API_KEY || "";
 
 export const App = () => {
   const [input, setInput] = useState('');
