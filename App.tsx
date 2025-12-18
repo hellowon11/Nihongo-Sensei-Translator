@@ -393,14 +393,23 @@ export const App: React.FC = () => {
     }
     setIsSaving(true);
     try {
-      await notebookAPI.add(userId, item);
-      setNotebook(prev => {
-        const filtered = prev.filter(h => h.id !== item.id);
-        return [item, ...filtered];
-      });
+      const isSaved = isInNotebook(item.id);
+      
+      if (isSaved) {
+        // Remove from notebook if already saved
+        await notebookAPI.remove(userId, item.id);
+        setNotebook(prev => prev.filter(h => h.id !== item.id));
+      } else {
+        // Add to notebook if not saved
+        await notebookAPI.add(userId, item);
+        setNotebook(prev => {
+          const filtered = prev.filter(h => h.id !== item.id);
+          return [item, ...filtered];
+        });
+      }
     } catch (e) {
-      console.error("Failed to save to notebook", e);
-      alert("Failed to save to notebook. Please try again.");
+      console.error("Failed to toggle notebook", e);
+      alert("Failed to update notebook. Please try again.");
     } finally {
       setIsSaving(false);
     }
@@ -1230,10 +1239,10 @@ export const App: React.FC = () => {
         <div className="flex justify-center gap-3">
           <button
             onClick={() => saveToNotebook(currentData)}
-            disabled={saved || isSaving}
+            disabled={isSaving}
             className={`px-6 py-3 rounded-full font-zen font-bold text-sm transition-all active:scale-95 flex items-center gap-2 ${
               saved 
-                ? 'bg-emerald-50 text-emerald-600 border border-emerald-200 cursor-not-allowed' 
+                ? 'bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-100' 
                 : 'bg-stone-800 text-white hover:bg-stone-700 shadow-md'
             }`}
           >
@@ -1245,7 +1254,7 @@ export const App: React.FC = () => {
             ) : saved ? (
               <>
                 <BookmarkIcon filled={true} />
-                <span>Saved to Notebook</span>
+                <span>Remove from Notebook</span>
               </>
             ) : (
               <>
